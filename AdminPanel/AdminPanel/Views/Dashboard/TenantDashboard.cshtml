@@ -1,0 +1,568 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "");
+    ViewData["Title"] = "Dashboard";
+}
+<!-- Apex js-->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+<script src="~/lib/apexcharts/apexcharts.js"></script>
+<script>
+    $(document).ready(function () {
+        ShiftRotaPerformance();
+        TaskCompletion();
+        MarCompliance();
+        IncidentDistribution();
+        StaffAvailability();
+        ClockInCompliance();
+    });
+    function ShiftRotaPerformance(){
+        var options = {
+          series: [{
+          name: 'Missed',
+          data: [44, 55, 57, 56, 61, 58, 63]
+        }, {
+          name: 'Completed',
+          data: [76, 85, 101, 98, 87, 105, 91]
+        }],
+          chart: {
+          type: 'bar',
+          height: 350
+        },
+        plotOptions: {
+          bar: {
+            horizontal: false,
+            columnWidth: '55%',
+            borderRadius: 5,
+            borderRadiusApplication: 'end'
+          },
+        },
+        dataLabels: {
+          enabled: false
+        },
+        stroke: {
+          show: true,
+          width: 2,
+          colors: ['transparent']
+        },
+        xaxis: {
+          categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        },
+        yaxis: {
+          // title: {
+          //   text: '$ (thousands)'
+          // }
+        },
+        fill: {
+          opacity: 1
+        },
+        tooltip: {
+          y: {
+            formatter: function (val) {
+              return "$ " + val + " thousands"
+            }
+          }
+        }
+        };
+
+        var chart = new ApexCharts(document.querySelector("#divShiftRotaPerformchart"), options);
+        chart.render();
+    }
+    function TaskCompletion(){
+        var options = {
+          series: [{
+          name: '% Completed',
+          data: [29, 19, 22, 9, 12, 7, 19]
+        }],
+          chart: {
+          height: 350,
+          type: 'line',
+        },
+        forecastDataPoints: {
+          count: 7
+        },
+        stroke: {
+          width: 5,
+          curve: 'smooth'
+        },
+        xaxis: {
+          type: 'datetime',
+          categories: ['01-Apr', '02-Apr', '03-Apr', '04-Apr', '05-Apr', '06-Apr', '07-Apr'],
+          tickAmount: 10,
+          labels: {
+            formatter: function(value, timestamp, opts) {
+              return opts.dateFormatter(new Date(timestamp), 'dd MMM')
+            }
+          }
+        },
+        title: {
+          text: 'Task Completion Trend',
+          align: 'left',
+          style: {
+            fontSize: "16px",
+            color: '#666'
+          }
+        },
+        fill: {
+          type: 'gradient',
+          gradient: {
+            shade: 'dark',
+            gradientToColors: [ '#FDD835'],
+            shadeIntensity: 1,
+            type: 'horizontal',
+            opacityFrom: 1,
+            opacityTo: 1,
+            stops: [0, 100, 100, 100]
+          },
+        }
+        };
+
+        var chart = new ApexCharts(document.querySelector("#divTaskCompletionChart"), options);
+        chart.render();
+    }
+    function MarCompliance(){
+        var options = {
+          series: [92, 55, 41],
+          labels: ['Given', 'Missed', 'Due'],
+          chart: {
+          type: 'donut',
+        },
+        responsive: [{
+          breakpoint: 480,
+          options: {
+            chart: {
+              width: 200
+            },
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }]
+        };
+
+        var chart = new ApexCharts(document.querySelector("#divMarComplianceChart"), options);
+        chart.render();
+    }
+    function IncidentDistribution(){
+        var options = {
+          series: [44, 55, 22],         
+          chart: {
+          width: 600,
+          type: 'pie',
+        },
+        labels: ['Falls','Medication','Fire'],
+        responsive: [{
+          breakpoint: 480,
+          options: {
+            chart: {
+              width: 200
+            },
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }]
+        };
+
+        var chart = new ApexCharts(document.querySelector("#divIncidentChart"), options);
+        chart.render();
+    }
+    function StaffAvailability(){
+        var options = {
+          series: [
+          {
+            name: 'Available',
+            group: 'budget',
+            data: [30]
+          },
+          {
+            name: 'Busy',
+            group: 'actual',
+            data: [12]
+          }
+        ],
+          chart: {
+          type: 'bar',
+          height: 350,
+          stacked: true,
+        },
+        stroke: {
+          width: 1,
+          colors: ['#fff']
+        },
+        dataLabels: {
+          formatter: (val) => {
+            return val
+          }
+        },
+        plotOptions: {
+          bar: {
+            horizontal: true
+          }
+        },
+        xaxis: {
+          categories: [
+            'Staff Availability'
+          ],
+          labels: {
+            formatter: (val) => {
+              return val
+            }
+          }
+        },
+        fill: {
+          opacity: 1,
+        },
+        colors: ['#80c7fd', '#008FFB'],
+        legend: {
+          position: 'top',
+          horizontalAlign: 'left'
+        }
+        };
+
+        var chart = new ApexCharts(document.querySelector("#divStaffAvailChart"), options);
+        chart.render();
+    }
+    function ClockInCompliance(){
+        var options = {
+          series: [76, 67],
+          chart: {
+          height: 600,
+          type: 'radialBar',
+        },
+        plotOptions: {
+          radialBar: {
+            offsetY: 0,
+            startAngle: 0,
+            endAngle: 270,
+            hollow: {
+              margin: 5,
+              size: '30%',
+              background: 'transparent',
+              image: undefined,
+            },
+            dataLabels: {
+              name: {
+                show: false,
+              },
+              value: {
+                show: false,
+              }
+            },
+            barLabels: {
+              enabled: true,
+              useSeriesColors: true,
+              offsetX: -8,
+              fontSize: '16px',
+              formatter: function(seriesName, opts) {
+                return seriesName + ":  " + opts.w.globals.series[opts.seriesIndex]
+              },
+            },
+          }
+        },
+        colors: ['#1ab7ea', '#0084ff'],
+        labels: ['On-time', 'Late'],
+        responsive: [{
+          breakpoint: 480,
+          options: {
+            legend: {
+                show: false
+            }
+          }
+        }]
+        };
+
+        var chart = new ApexCharts(document.querySelector("#divClockInChart"), options);
+        chart.render();
+    }
+</script>
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <!-- start counter -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Total Service Users">Total Service Users</h5>
+                            <h3 class="my-2 py-1"><span id="spanTotalServiceUsers" data-plugin="counterup">124</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Active Staff">Active Staff</h5>
+                            <h3 class="my-2 py-1"><span id="spanActiveStaff" data-plugin="counterup">42</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-follow-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Assigned Shifts">Assigned Shifts</h5>
+                            <h3 class="my-2 py-1"><span id="spanAssignedShifts" data-plugin="counterup">36</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-unfollow-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Open Incidents">Open Incidents</h5>
+                            <h3 class="my-2 py-1"><span id="spanOpenIncidents" data-plugin="counterup">3</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Medication Compliance">Medication Compliance (Today)</h5>
+                            <h3 class="my-2 py-1"><span id="spanMedicationCompliance" data-plugin="counterup">Given: 92</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-follow-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Medication Compliance">Medication Compliance (Today)</h5>
+                            <h3 class="my-2 py-1"><span id="spanMedicationCompliance" data-plugin="counterup">Missed: 8</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-follow-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Medication Compliance">Medication Compliance (Today)</h5>
+                            <h3 class="my-2 py-1"><span id="spanMedicationCompliance" data-plugin="counterup">Due: 20</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-follow-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end counter -->
+    <!-- start graph chart -->
+    <div class="row gy-4">
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Shift & Rota Performance</h5>
+                </div>
+                <div class="card-body">
+                    <div id="divShiftRotaPerformchart"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Task Completion Trend</h5>
+                </div>
+                <div class="card-body">
+                    <div id="divTaskCompletionChart"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">MAR Compliance Snapshot</h5>
+                </div>
+                <div class="card-body">
+                    <div id="divMarComplianceChart"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Incident Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <div id="divIncidentChart"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Staff Availability</h5>
+                </div>
+                <div class="card-body">
+                    <div id="divStaffAvailChart"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Clock-In Compliance</h5>
+                </div>
+                <div class="card-body">
+                    <div id="divClockInChart"></div>
+                </div>
+            </div>
+        </div>
+    
+        <div class="col-xl-4">
+            <div class="card h-100">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0">Shifts Starting in Next 2 Hours</h5>                    
+                </div>
+                <div class="card-body">
+                    <div class="d-flex">
+                        <div class="flex-1">
+                            <span class="badge float-end" style="color:blue;">19:30</span>
+                            <h5 class="mt-0 mb-1">Anita Sharma</h5>
+                        </div>
+                    </div>
+                    <div class="d-flex mt-3">
+                        <div class="flex-1">
+                            <span class="badge float-end" style="color:gray;">20:00</span>
+                            <h5 class="mt-0 mb-1">Rahul Verma</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4">
+            <div class="card h-100">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0">Overdue Tasks</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex">
+                        <div class="flex-1">
+                            <span class="badge float-end" style="color:blue;">Overdue: 45 mins</span>
+                            <h5 class="mt-0 mb-1">Vitals Check(Mr. Kumar)</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4">
+            <div class="card h-100">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0">Medications Due</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex">
+                        <div class="flex-1">
+                            <span class="badge float-end" style="color:blue;">Due at: 18:45</span>
+                            <h5 class="mt-0 mb-1">Mrs. Patel(Insulin)</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4">
+            <div class="card h-100">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0">Unassigned Visits</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex">
+                        <div class="flex-1">
+                            <span class="badge float-end" style="color:blue;">Time: 21:00</span>
+                            <h5 class="mt-0 mb-1">Home Visit(Mr. Singh)<b>[Assign Now]</b></h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4">
+            <div class="card h-100">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0">Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex">
+                        <div class="flex-1">
+                            <span class="badge float-end" style="color:blue;">18:10 - Medication Given</span>
+                            <h5 class="mt-0 mb-1">Mrs. Rao (Paracetamol)</h5>
+                        </div>
+                    </div>
+                    <div class="d-flex mt-3">
+                        <div class="flex-1">
+                            <span class="badge float-end" style="color:gray;">17:55 - Task Completed</span>
+                            <h5 class="mt-0 mb-1">Room Cleaning - Ward B</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

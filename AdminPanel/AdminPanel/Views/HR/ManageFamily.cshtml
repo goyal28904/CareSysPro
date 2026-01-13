@@ -1,0 +1,197 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "Family User Management");
+    ViewData["Title"] = "Family User Management";
+    ViewData["HeaderTitle"] = "Family List";
+}
+<script>
+    $(document).ready(function () {
+        $('#ddlServiceUser').select2({
+            allowClear: true,
+            width: '100%',
+            dropdownParent: $('#modalFamily')
+        });
+    });
+    function AddNewFamily(){
+        $("#headModalTitle").text("Edit Family Details");
+        $("#btnSave").show();
+        $("#modalFamily").modal('show');
+    }
+    function EditFamily(){
+        $("#headModalTitle").text("Edit Family Details");
+        $("#btnSave").show();
+        $("#modalFamily").modal('show');
+    }
+    function ViewFamily(){
+        $("#headModalTitle").text("View Family Details");
+        $("#btnSave").hide();
+        $("#modalFamily").modal('show');
+    }
+    function DeleteFamily(){
+        if (!confirm('Do you want delete record?')) {
+            return;
+        }
+    }
+</script>
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <div class="row" id="search-filter">
+        @Html.Hidden("SearchText")
+        @Html.Hidden("SortLength")
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h4 class="header-title"><i class="fa fa-th-list"></i> @ViewData["HeaderTitle"]</h4>
+                    <div class="d-flex align-items-center justify-content-end">
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="ddlSortLength" class="form-select form-select-sm text-nowrap" style="width:100px;">
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                                <option value="0">All</option>
+                            </select>
+                            <form>
+                                <input type="text" id="txtSearchText"
+                                       class="form-control form-control-sm text-nowrap"
+                                       placeholder="Search Here..." />
+                            </form>
+                            <button class="btn btn-primary btn-sm btn-wth-icon text-nowrap"
+                                    onclick="AddNewFamily();">
+                                <i class="fa fa-plus"></i>Add New
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="dtblManageFamilySort" class="table table-striped table-bordered mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width:5%; text-align:center;">Sr.No.</th>
+                                    <th>Name</th>
+                                    <th>Relationship</th>
+                                    <th>Linked Users</th>
+                                    <th>Status</th>
+                                    <th>Email</th>
+                                    <th>Mobile</th>
+                                    <th style="width:10%; text-align:center;" class="noExport no-sort">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>Anita Mehta</td>
+                                    <td>Mother</td>
+                                    <td>John Mehta</td>
+                                    <td>Active</td>
+                                    <td>anita@gmail.com</td>
+                                    <td>9785197851</td>
+                                    <td style="text-align:center;">
+                                        <div class="d-flex align-items-center ActionBtn gap-1">
+                                            <a class="action-btn edit" title="Edit Details" onclick="EditFamily()"><i class="ri-pencil-fill"></i></a>
+                                            <a class="action-btn view" title="View Details" onclick="ViewFamily()"><i class="ri-eye-fill"></i></a>
+                                            <a class="action-btn delete" title="Delete Details" onclick="DeleteFamily()"><i class="fas fa-trash"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Model Popup for Start *@
+<div class="modal fade" id="modalFamily" tabindex="-1" aria-labelledby="modalFamilyLabel"
+     aria-hidden="true" data-bs-keyboard="false" data-bs-backdrop="static">
+    <form>
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content draggable">
+                <div class="modal-header">
+                    <h5 id="headModalTitle" class="modal-title">Add Family Onboarding Details</h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ri-close-fill"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Name</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtName" class="form-control" value="Anita Mehta" />
+                            <span id="spanName" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Email</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtEmail" class="form-control" value="anita@gmail.com" />
+                            <span id="spanEmail" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Mobile</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtMobile" class="form-control" value="9785197851" />
+                            <span id="spanMobile" class="text-danger field-validation-valid"></span>
+                        </div>                        
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Relationship</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlRelationship" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Mother" selected>Mother</option>
+                                <option value="Father">Father</option>
+                            </select>
+                            <span id="spanRelationship" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Link Service User</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlServiceUser" class="form-select select2" multiple>
+                                <option value="--Select--">--Select--</option>
+                                <option value="John Mehta" selected>John Mehta</option>
+                                <option value="Rahul Mehta" selected>Rahul Mehta</option>
+                            </select>
+                            <span id="spanServiceUser" class="text-danger field-validation-valid"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnSave" class="btn btn-success" onclick="SubmitData()">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<script async>
+    $(document).ready(function () {
+        $('#dtblManageFamilySort').DataTable({
+            "bProcessing": true,
+            "bDestroy": true,
+            "order": [[0, "asc"]], // Default sorting on the first column
+            "paging": false,
+            "searching": false,
+            "info": false,
+            "sDom": "lfrti",
+            columnDefs: [
+                { orderable: false, targets: 'no-sort' }
+            ]
+        });
+    });
+</script>

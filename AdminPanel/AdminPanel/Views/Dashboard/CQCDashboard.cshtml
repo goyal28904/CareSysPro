@@ -1,0 +1,355 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "");
+    ViewData["Title"] = "Dashboard";
+}
+<!-- Apex js-->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+<script src="~/lib/apexcharts/apexcharts.js"></script>
+<script>
+    $(document).ready(function () {
+        GetVisitCompliance();
+        StaffAttendanceTrend();
+        IncidentBreakdown();
+    });
+
+    function GetVisitCompliance(){
+        var options = {
+            series: [{
+              name: 'Count',
+              data: [82, 3, 1]
+            }],
+              annotations: {
+              points: [{
+                x: 'Count',
+                seriesIndex: 0,
+                label: {
+                  borderColor: '#775DD0',
+                  offsetY: 0,
+                  style: {
+                    color: '#fff',
+                    background: '#775DD0',
+                  },
+                  text: 'Visit Compliance',
+                }
+              }]
+            },
+            chart: {
+              height: 350,
+              type: 'bar',
+            },
+            plotOptions: {
+              bar: {
+                borderRadius: 10,
+                columnWidth: '50%',
+              }
+            },
+            dataLabels: {
+              enabled: false
+            },
+            stroke: {
+              width: 0
+            },
+            grid: {
+              row: {
+                colors: ['#fff', '#f2f2f2']
+              }
+            },
+            xaxis: {
+              labels: {
+                rotate: -45
+              },
+              categories: ['On-time', 'Late', 'Missed'],
+              tickPlacement: 'on'
+            },
+            yaxis: {
+              title: {
+                text: 'Visit Compliance',
+              },
+            },
+            fill: {
+              type: 'gradient',
+              gradient: {
+                shade: 'light',
+                type: "horizontal",
+                shadeIntensity: 0.25,
+                gradientToColors: undefined,
+                inverseColors: true,
+                opacityFrom: 0.85,
+                opacityTo: 0.85,
+                stops: [50, 0, 100]
+              },
+            }
+        };
+
+        var chart = new ApexCharts(document.querySelector("#divVisitComplianceChart"), options);
+        chart.render();
+    }
+    function StaffAttendanceTrend(){
+        var options = {
+              series: [{
+                name: "On-time %",
+                data: [96, 95, 97, 94, 98, 93, 96]
+            }],
+              chart: {
+              height: 350,
+              type: 'line',
+              zoom: {
+                enabled: false
+              }
+            },
+            dataLabels: {
+              enabled: false
+            },
+            stroke: {
+              curve: 'straight'
+            },
+            title: {
+              text: 'Staff Attendance Trend',
+              align: 'left'
+            },
+            grid: {
+              row: {
+                colors: ['#f3f3f3', 'transparent'], // takes an array which will be repeated on columns
+                opacity: 0.5
+              },
+            },
+            xaxis: {
+              categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            }
+        };
+
+        var chart = new ApexCharts(document.querySelector("#divStaffAttendanceChart"), options);
+        chart.render();
+    }
+    function IncidentBreakdown(){
+        var options = {
+          series: [40, 30, 20, 10],
+          chart: {
+          width: 600,
+          type: 'pie',
+        },
+        labels: ['Falls','Medication','Safeguarding','Other'],
+        responsive: [{
+          breakpoint: 480,
+          options: {
+            chart: {
+              width: 200
+            },
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }]
+        };
+
+        var chart = new ApexCharts(document.querySelector("#divIncidentBreakdownChart"), options);
+        chart.render();
+    }
+</script>
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <!-- start counter -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Active Service Users">Active Service Users</h5>
+                            <h3 class="my-2 py-1"><span id="spanActiveServiceUsers" data-plugin="counterup">118</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Active Staff / Carer">Active Staff / Carer</h5>
+                            <h3 class="my-2 py-1"><span id="spanActiveStaff" data-plugin="counterup">41</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-follow-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Visits Today">Visits Today</h5>
+                            <h3 class="my-2 py-1"><span id="spanAssignedShifts" data-plugin="counterup">92 Scheduled / 86 Completed</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-unfollow-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Missed / Late Visits">Missed / Late Visits</h5>
+                            <h3 class="my-2 py-1"><span id="spanMissedVisits" data-plugin="counterup">4</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Incidents Open">Incidents Open</h5>
+                            <h3 class="my-2 py-1"><span id="spanIncidentsOpen" data-plugin="counterup">3</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-follow-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="MAR Errors">MAR Errors</h5>
+                            <h3 class="my-2 py-1"><span id="spanMARErrors" data-plugin="counterup">2</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-unfollow-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Outstanding Tasks">Outstanding Tasks</h5>
+                            <h3 class="my-2 py-1"><span id="spanOutstandingTasks" data-plugin="counterup">7</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Audit Flags">Audit Flags</h5>
+                            <h3 class="my-2 py-1"><span id="spanAuditFlags" data-plugin="counterup">1</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-follow-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end counter -->
+    <!-- start graph chart -->
+    <div class="row gy-4">
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Visit Compliance</h5>
+                </div>
+                <div class="card-body">
+                    <div id="divVisitComplianceChart"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Staff Attendance Trend</h5>
+                </div>
+                <div class="card-body">
+                    <div id="divStaffAttendanceChart"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Incident Breakdown</h5>
+                </div>
+                <div class="card-body">
+                    <div id="divIncidentBreakdownChart"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Notes Lock Violations</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Admin Overrides This Week">Admin Overrides This Week</h5>
+                            <h3 class="my-2 py-1"><span id="spanAdminOverrides" data-plugin="counterup">2</span></h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end graph chart -->
+</div>

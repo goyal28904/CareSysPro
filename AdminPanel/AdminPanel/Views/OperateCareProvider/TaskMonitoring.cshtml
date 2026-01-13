@@ -1,0 +1,61 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "Task Monitoring Dashboard");
+    ViewData["Title"] = "Task Monitoring Dashboard";
+    ViewData["HeaderTitle"] = "Task Monitoring";
+}
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <div class="row gy-4">
+        <div class="col-xl-4 col-md-6" style="cursor:pointer;" onclick="window.location.href='/OperateCareProvider/TaskCompletion?reqType=Tenant'">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Tasks Completed Today">Tasks Completed Today</h5>
+                            <h3 class="my-2 py-1"><span id="spanTaskCompleted" data-plugin="counterup">18</span></h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6" style="cursor:pointer;" onclick="window.location.href='/OperateCareProvider/MissedTask?reqType=Tenant'">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Missed Tasks">Missed Tasks</h5>
+                            <h3 class="my-2 py-1"><span id="spanMissedTask" data-plugin="counterup">3</span></h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Non-Compliance Alerts">Non-Compliance Alerts</h5>
+                            <h3 class="my-2 py-1"><span id="spanNonCompliance" data-plugin="counterup">2</span></h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

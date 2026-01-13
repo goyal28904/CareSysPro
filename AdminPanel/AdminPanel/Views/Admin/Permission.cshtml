@@ -1,0 +1,183 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "Permission");
+    ViewData["Title"] = "Permission";
+    ViewData["HeaderTitle"] = "Permission List";
+}
+<script src="~/js/ajaxgrid.js"></script>
+<script type="text/javascript">
+    _accessUrl = "/Admin/GetTenantPermissionList";
+    _gridDivId = 'dvGridData';
+    $(document).ready(function () {
+        // code for PageSize Start
+        if ($("#ddlSortLength option[value='" + _pageSize + "']").val() === undefined) {
+            var selectElement = document.getElementById('ddlSortLength');
+            selectElement.add(new Option(_pageSize));// add page size from Ajaxgrid if not have ddlSortLength
+        }
+        $('#ddlSortLength').val(_pageSize);// display selected page size
+        $("#SortLength").val($("#ddlSortLength").val());// add page size
+        //code for PageSize End
+
+        searchRequest();
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        $('#ddlAccessType').select2({            
+            allowClear: true,
+            width: '100%',
+            dropdownParent: $('#modalPermission')
+        });
+
+        $('#txtSearchText').keydown(function(event) {
+            if (event.keyCode == 13) {
+                event.preventDefault();
+                $("#SearchText").val($("#txtSearchText").val());
+                searchRequest();
+            }
+        });
+
+        $('#ddlSortLength').change(function () {
+            $("#SortLength").val($("#ddlSortLength").val());
+            searchRequest();
+        });
+    });
+    function AddNewPermission(){
+        $("#headModalTitle").text("Add Permission Details");
+        $("#btnSave").show();
+        $("#modalPermission").modal('show');
+    }
+    function EditPermission(){
+        $("#headModalTitle").text("Edit Permission Details");
+        $("#btnSave").show();
+        $("#modalPermission").modal('show');
+    }
+    function ViewPermission(){
+        $("#headModalTitle").text("View Permission Details");
+        $("#btnSave").hide();
+        $("#modalPermission").modal('show');
+    }
+    function DeletePermission(){
+        if (!confirm('Do you want delete record?')) {
+            return;
+        }
+    }
+</script>
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <div class="row" id="search-filter">       
+        @Html.Hidden("SearchText")
+        @Html.Hidden("SortLength")
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h4 class="header-title"><i class="fa fa-th-list"></i> @ViewData["HeaderTitle"]</h4>
+                    <div class="d-flex align-items-center justify-content-end">
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="ddlSortLength" class="form-select form-select-sm text-nowrap" style="width:100px;">
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                                <option value="0">All</option>
+                            </select>
+                            <form>
+                                <input type="text" id="txtSearchText"
+                                       class="form-control form-control-sm text-nowrap"
+                                       placeholder="Search Here..." />
+                            </form>
+                            <button class="btn btn-primary btn-sm btn-wth-icon text-nowrap"
+                                    onclick="AddNewPermission();">
+                                <i class="fa fa-plus"></i>Add New
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="dvGridData" class="table-responsive">
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Model Popup for Start *@
+<div class="modal fade" id="modalPermission" tabindex="-1" aria-labelledby="modalPermissionLabel"
+     aria-hidden="true" data-bs-keyboard="false" data-bs-backdrop="static">
+    <form>
+        <div class="modal-dialog">
+            <div class="modal-content draggable">
+                <div class="modal-header">
+                    <h5 id="headModalTitle" class="modal-title">
+                        Add Permission Details
+                    </h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ri-close-fill"></i>
+                    </button>
+                    <input type="hidden" id="hdnPermissionId" value="0" />
+                    <input type="hidden" id="hdnPermissionHashId" />
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Tenant</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlTenant" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="CareWell Ltd" selected>CareWell Ltd</option>
+                                <option value="HomeCare Plus">HomeCare Plus</option>
+                            </select>
+                            <span id="spanTenant" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Access Type</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlAccessType" class="form-select select2" multiple>
+                                <option value="--Select--">--Select--</option>
+                                <option value="View">View</option>
+                                <option value="Create">Create</option>
+                                <option value="Edit">Edit</option>
+                                <option value="Approve">Approve</option>
+                                <option value="Export">Export</option>
+                                <option value="Override">Override</option>
+                            </select>
+                            <span id="spanAccessType" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Valid From</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="date" id="dtValidFrom" value="2025-12-30" min="2000-01-01" max="2999-12-31" class="form-control bg-indigo-light-5" />
+                            <span id="spanTimeDuration" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Validit To</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="date" id="dtValiditTo" value="2026-12-29" min="2000-01-01" max="2999-12-31" class="form-control bg-indigo-light-5" />
+                            <span id="spanTimeDuration" class="text-danger field-validation-valid"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnSave" class="btn btn-success">Save</button>
+                    <button type="button" id="btnSend" class="btn btn-success" style="background-color: #2f6c09;">Send</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

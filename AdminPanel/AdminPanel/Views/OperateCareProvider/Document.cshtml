@@ -1,0 +1,264 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "Document Management");
+    ViewData["Title"] = "Document Management";
+    ViewData["HeaderTitle"] = "Document List";
+}
+<script>   
+    $(document).ready(function () {
+        $('#ddlAssignRole').select2({
+            allowClear: true,
+            width: '100%',
+            dropdownParent: $('#modalDocument')
+        });
+    });
+    function AddNewDocument(){
+        $("#headModalTitle").text("Add Document Details");
+        $("#btnSave").show();
+        $("#modalDocument").modal('show');
+    }
+    function EditDocument(){
+        $("#headModalTitle").text("Edit Document Details");
+        $("#btnSave").show();
+        $("#modalDocument").modal('show');
+    }
+    function ViewDocument(){
+        $("#headModalTitle").text("View Document Details");
+        $("#btnSave").hide();
+        $("#modalDocument").modal('show');
+    }
+    function DeleteDocument(){
+        if (!confirm('Do you want delete record?')) {
+            return;
+        }
+    }
+</script>
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <div class="row" id="search-filter">       
+        @Html.Hidden("SearchText")
+        @Html.Hidden("SortLength")
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h4 class="header-title"><i class="fa fa-th-list"></i> @ViewData["HeaderTitle"]</h4>
+                    <div class="d-flex align-items-center justify-content-end">
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="ddlSortLength" class="form-select form-select-sm text-nowrap" style="width:100px;">
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                                <option value="0">All</option>
+                            </select>
+                            <form>
+                                <input type="text" id="txtSearchText"
+                                       class="form-control form-control-sm text-nowrap"
+                                       placeholder="Search Here..." />
+                            </form>
+                            <button class="btn btn-primary btn-sm btn-wth-icon text-nowrap"
+                                    onclick="AddNewDocument();">
+                                <i class="fa fa-plus"></i>Add New
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="dtblDocumentSort" class="table table-striped table-bordered mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width:5%; text-align:center;">Sr.No.</th>
+                                    <th>Doc ID</th>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Assigned To</th>
+                                    <th>Version</th>
+                                    <th>Uploaded By</th>
+                                    <th>Uploaded At</th>
+                                    <th style="width:10%; text-align:center;" class="noExport no-sort">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>Fire Safety Policy</td>
+                                    <td>Policy</td>
+                                    <td>Active</td>
+                                    <td>All Staff</td>
+                                    <td>V1.0</td>
+                                    <td>Admin</td>
+                                    <td>30-12-2025</td>
+                                    <td style="text-align:center;">
+                                        <div class="d-flex align-items-center ActionBtn gap-1">
+                                            <a class="action-btn edit" title="Edit Details" onclick="EditDocument()"><i class="ri-pencil-fill"></i></a>
+                                            <a class="action-btn delete" title="Delete Details" onclick="DeleteDocument()"><i class="fas fa-trash"></i></a>
+                                            <a class="action-btn view" title="View Details" onclick="ViewDocument()"><i class="ri-eye-fill"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>2</td>
+                                    <td>PPE Usage Guide</td>
+                                    <td>PPE</td>
+                                    <td>Draft</td>
+                                    <td>Carer, Nurse</td>
+                                    <td>V2.1</td>
+                                    <td>Manager</td>
+                                    <td>30-12-2025</td>
+                                    <td style="text-align:center;">
+                                        <div class="d-flex align-items-center ActionBtn gap-1">
+                                            <a class="action-btn edit" title="Edit Details" onclick="EditDocument()"><i class="ri-pencil-fill"></i></a>
+                                            <a class="action-btn delete" title="Delete Details" onclick="DeleteDocument()"><i class="fas fa-trash"></i></a>
+                                            <a class="action-btn view" title="View Details" onclick="ViewDocument()"><i class="ri-eye-fill"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>3</td>
+                                    <td>Care Plan Template</td>
+                                    <td>Care</td>
+                                    <td>Archived</td>
+                                    <td>Manager</td>
+                                    <td>V1.0</td>
+                                    <td>Admin</td>
+                                    <td>30-12-2025</td>
+                                    <td style="text-align:center;">
+                                        <div class="d-flex align-items-center ActionBtn gap-1">
+                                            <a class="action-btn edit" title="Edit Details" onclick="EditDocument()"><i class="ri-pencil-fill"></i></a>
+                                            <a class="action-btn delete" title="Delete Details" onclick="DeleteDocument()"><i class="fas fa-trash"></i></a>
+                                            <a class="action-btn view" title="View Details" onclick="ViewDocument()"><i class="ri-eye-fill"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Model Popup for Start *@
+<div class="modal fade" id="modalDocument" tabindex="-1" aria-labelledby="modalDocumentLabel"
+     aria-hidden="true" data-bs-keyboard="false" data-bs-backdrop="static">
+    <form>
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content draggable">
+                <div class="modal-header">
+                    <h5 id="headModalTitle" class="modal-title">
+                        Add Document Details
+                    </h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ri-close-fill"></i>
+                    </button>
+                    <input type="hidden" id="hdnDocumentId" />
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Document Title</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtDocumentTitle" class="form-control" maxlength="150" autocomplete="off" value="Infection Control Policy" />
+                            <span id="spanDocumentTitle" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Category</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlCategory" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Policy" selected>Policy</option>
+                                <option value="PPE">PPE</option>
+                                <option value="Care">Care</option>
+                            </select>
+                            <span id="spanCategory" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">File Upload</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="file" id="uploadFile" class="form-control" />
+                            <span id="spanUploadFile" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Description</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtDescription" class="form-control" maxlength="250" autocomplete="off" value="Guidelines for infection prevention in care settings" />
+                            <span id="spanDescription" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Assign to Roles</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlAssignRole" class="form-select select2" multiple>
+                                <option value="--Select--">--Select--</option>
+                                <option value="Admin">Admin</option>
+                                <option value="Manager">Manager</option>
+                                <option value="Carer">Carer</option>
+                                <option value="Nurse">Nurse</option>
+                            </select>
+                            <span id="spanAssignRole" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Version</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtVersion" class="form-control" maxlength="5" autocomplete="off" value="V1.0" />
+                            <span id="spanVersion" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Require Staff Sign-Off</label>
+                            <select id="ddlRequireStaff" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Yes" selected>Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                            <span id="spanRequireStaff" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Effective From</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="date" id="dtEffectiveFrom" value="2025-12-30" min="2000-01-01" max="2999-12-31" class="form-control bg-indigo-light-5" />
+                            <span id="spanEffectiveFrom" class="text-danger field-validation-valid"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnSave" class="btn btn-success" onclick="SubmitData()">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<script async>
+    $(document).ready(function () {
+        $('#dtblDocumentSort').DataTable({
+            "bProcessing": true,
+            "bDestroy": true,
+            "order": [[0, "asc"]], // Default sorting on the first column
+            "paging": false,
+            "searching": false,
+            "info": false,
+            "sDom": "lfrti",
+            columnDefs: [
+                { orderable: false, targets: 'no-sort' }
+            ]
+        });
+    });
+</script>

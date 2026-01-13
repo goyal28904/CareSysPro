@@ -1,0 +1,363 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "Incidents Management");
+    ViewData["Title"] = "Incidents Management";
+    ViewData["HeaderTitle"] = "Incidents List";
+}
+<script>
+    $(document).ready(function () {
+        $('#ddlPeopleInvolved').select2({
+            allowClear: true,
+            width: '100%',
+            dropdownParent: $('#modalIncidents')
+        });
+    });
+    function AddNewIncidents(){
+        $("#headModalTitle").text("Add Incidents Details");
+        $("#btnSave").show();
+        $("#modalIncidents").modal('show');
+    }
+    function EditIncidents(){
+        $("#headModalTitle").text("Edit Incidents Details");
+        $("#btnSave").show();
+        $("#modalIncidents").modal('show');
+    }
+    function ViewIncidents(){
+        $("#headModalTitle").text("View Incidents Details");
+        $("#btnSave").hide();
+        $("#modalIncidents").modal('show');
+    }
+    function CloseIncidents(){        
+        $("#modalIncidentClose").modal('show');
+    }
+</script>
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <div class="row" id="search-filter">
+        @Html.Hidden("SearchText")
+        @Html.Hidden("SortLength")
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h4 class="header-title"><i class="fa fa-th-list"></i> @ViewData["HeaderTitle"]</h4>
+                    <div class="d-flex align-items-center justify-content-end">
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="ddlSortLength" class="form-select form-select-sm text-nowrap" style="width:100px;">
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                                <option value="0">All</option>
+                            </select>
+                            <form>
+                                <input type="text" id="txtSearchText"
+                                       class="form-control form-control-sm text-nowrap"
+                                       placeholder="Search Here..." />
+                            </form>
+                            <button class="btn btn-primary btn-sm btn-wth-icon text-nowrap"
+                                    onclick="AddNewIncidents();">
+                                <i class="fa fa-plus"></i>Add New
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="dtblManageIncidentSort" class="table table-striped table-bordered mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width:5%; text-align:center;">Sr.No.</th>
+                                    <th>Incident ID</th>
+                                    <th>Date & Time</th>
+                                    <th>Service User</th>
+                                    <th>Type</th>
+                                    <th>Reported By</th>
+                                    <th>Risk</th>
+                                    <th>Safeguarding</th>
+                                    <th>Status</th>
+                                    <th>Attach</th>
+                                    <th style="width:10%; text-align:center;" class="noExport no-sort">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>29-12-2025</td>
+                                    <td>Michael G.</td>
+                                    <td>Fall</td>
+                                    <td>David</td>
+                                    <td>High</td>
+                                    <td>Yes</td>
+                                    <td>Open</td>
+                                    <td><i class="fa fa-paperclip"></i></td>
+                                    <td style="text-align:center;">
+                                        <div class="d-flex align-items-center ActionBtn gap-1">
+                                            <a class="action-btn edit" title="Edit Details" onclick="EditIncidents()"><i class="ri-pencil-fill"></i></a>
+                                            <a class="action-btn view" title="View Details" onclick="ViewIncidents()"><i class="ri-eye-fill"></i></a>
+                                            <a class="action-btn delete" title="Lock Details"><i class="ri-lock-fill"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>2</td>
+                                    <td>29-12-2025</td>
+                                    <td>Anna W.</td>
+                                    <td>Medication Error</td>
+                                    <td>Emma</td>
+                                    <td>Medium</td>
+                                    <td>No</td>
+                                    <td>Review</td>
+                                    <td><i class="fa fa-paperclip"></i></td>
+                                    <td style="text-align:center;">
+                                        <div class="d-flex align-items-center ActionBtn gap-1">
+                                            <a class="action-btn edit" title="Edit Details" onclick="EditIncidents()"><i class="ri-pencil-fill"></i></a>
+                                            <a class="action-btn view" title="View Details" onclick="ViewIncidents()"><i class="ri-eye-fill"></i></a>
+                                            <a class="action-btn delete" title="Lock Details"><i class="ri-lock-fill"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>3</td>
+                                    <td>29-12-2025</td>
+                                    <td>Robert K.</td>
+                                    <td>Near Miss</td>
+                                    <td>Rahul</td>
+                                    <td>Low</td>
+                                    <td>No</td>
+                                    <td>Closed</td>
+                                    <td>-</td>
+                                    <td style="text-align:center;">
+                                        <div class="d-flex align-items-center ActionBtn gap-1">
+                                            <a class="action-btn edit" title="Edit Details" onclick="EditIncidents()"><i class="ri-pencil-fill"></i></a>
+                                            <a class="action-btn view" title="View Details" onclick="ViewIncidents()"><i class="ri-eye-fill"></i></a>
+                                            <a class="action-btn delete" title="Lock Details" onclick="CloseIncidents()"><i class="ri-lock-fill"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@* Model Popup for Start *@
+<div class="modal fade" id="modalIncidents" tabindex="-1" aria-labelledby="modalIncidentsLabel"
+     aria-hidden="true" data-bs-keyboard="false" data-bs-backdrop="static">
+    <form>
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content draggable">
+                <div class="modal-header">
+                    <h5 id="headModalTitle" class="modal-title">
+                        Add Incident Details
+                    </h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ri-close-fill"></i>
+                    </button>
+                    <input type="hidden" id="hdnIncidentId" />
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <h5 class="modal-title">Basic Details</h5>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Service User</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlServiceUser" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Michael G." selected>Michael Green</option>
+                                <option value="Anna W.">Anna W.</option>
+                                <option value="Robert K.">Robert K.</option>
+                            </select>
+                            <span id="spanServiceUser" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-3 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Incident Type</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlIncidentType" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Fall" selected>Fall</option>
+                                <option value="Medication Error">Medication Error</option>
+                                <option value="Near Miss">Near Miss</option>
+                            </select>
+                            <span id="spanIncidentType" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Date</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="date" id="dtDate" value="2025-12-30" min="2000-01-01" max="2999-12-31" class="form-control bg-indigo-light-5" />
+                            <span id="spanDate" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Time</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="time" id="dtTime" value="10:15" min="2000-01-01" max="2999-12-31" class="form-control bg-indigo-light-5" />
+                            <span id="spanTime" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Location</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtLocation" class="form-control" maxlength="150" autocomplete="off" value="Bathroom" />
+                            <span id="spanLocation" class="text-danger field-validation-valid"></span>
+                        </div>                        
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <h5 class="modal-title">Description Details</h5>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Description </label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtDescription" class="form-control" maxlength="250" autocomplete="off" value="Service user slipped while entering the shower" />
+                            <span id="spanDescription" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">People Involved</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlPeopleInvolved" class="form-select select2" multiple>
+                                <option value="--Select--">--Select--</option>
+                                <option value="Michael">Michael</option>
+                                <option value="David (Carer)">David (Carer)</option>
+                            </select>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Immediate Action Taken</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtImmediateAction" class="form-control" maxlength="250" autocomplete="off" value="Assisted to bed and monitored" />
+                            <span id="spanImmediateAction" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <h5 class="modal-title">Risk Assessment</h5>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-3 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Risk Level</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlRiskLevel" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Low" selected>Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                            <span id="spanRiskLevel" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-3 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Injury Sustained</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlInjurySustained" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Yes" selected>Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                            <span id="spanInjurySustained" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-3 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Medical Attention Req.</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlMedicalAttention" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Yes" selected>Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                            <span id="spanMedicalAttention" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <h5 class="modal-title">Attachments</h5>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Upload File / Photo</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="file" id="uploadFile" class="form-control" />
+                            <span id="spanUploadFile" class="text-danger field-validation-valid"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnSave" class="btn btn-success" onclick="SubmitData()">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal fade" id="modalIncidentClose" tabindex="-1" aria-labelledby="modalIncidentCloseLabel"
+     aria-hidden="true" data-bs-keyboard="false" data-bs-backdrop="static">
+    <form>
+        <div class="modal-dialog">
+            <div class="modal-content draggable">
+                <div class="modal-header">
+                    <h5 class="modal-title">Close Incident</h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ri-close-fill"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">                        
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Closure Summary</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlClosureSummary" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="No fracture">No fracture</option>
+                                <option value="Recovery Normal">Recovery Normal</option>
+                            </select>
+                            <span id="spanClosureSummary" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Follow-up Completed</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlFollowupCompleted" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Yes" selected>Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                            <span id="spanFollowupCompleted" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Closure Date</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="date" id="dtClosureDate" min="2000-01-01" max="2999-12-31" class="form-control bg-indigo-light-5" />
+                            <span id="spanClosureDate" class="text-danger field-validation-valid"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnSave" class="btn btn-success" onclick="SubmitData()">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<script async>
+    $(document).ready(function () {
+        $('#dtblManageIncidentSort').DataTable({
+            "bProcessing": true,
+            "bDestroy": true,
+            "order": [[0, "asc"]], // Default sorting on the first column
+            "paging": false,
+            "searching": false,
+            "info": false,
+            "sDom": "lfrti",
+            columnDefs: [
+                { orderable: false, targets: 'no-sort' }
+            ]
+        });
+    });
+</script>

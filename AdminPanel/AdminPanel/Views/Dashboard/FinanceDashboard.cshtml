@@ -1,0 +1,238 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "");
+    ViewData["Title"] = "Dashboard";
+}
+<script>
+    $(document).ready(function () {
+        RevenueExpense();
+        SuccessfulPendingPayment();
+    });
+
+    function RevenueExpense(){
+        var options = {
+            series: [{
+                name: 'Revenue',
+                data: [110000, 118000, 125000, 132000, 139000]
+            }, {
+                name: 'Expense',
+                data: [70000, 72000, 78500, 68000, 71000]
+            }],
+                chart: {
+                type: 'bar',
+                height: 350
+            },
+            plotOptions: {
+                bar: {
+                horizontal: false,
+                columnWidth: '55%',
+                borderRadius: 5,
+                borderRadiusApplication: 'end'
+                },
+            },
+            dataLabels: {
+                enabled: false
+            },
+            stroke: {
+                show: true,
+                width: 2,
+                colors: ['transparent']
+            },
+            xaxis: {
+                categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+            },
+            yaxis: {
+                // title: {
+                //   text: '$ (thousands)'
+                // }
+            },
+            fill: {
+                opacity: 1
+            },
+            tooltip: {
+                y: {
+                formatter: function (val) {
+                    return "$ " + val + " thousands"
+                }
+                }
+            }
+        };
+
+        var chart = new ApexCharts(document.querySelector("#divRevenueExpenseChart"), options);
+        chart.render();
+    }
+    function SuccessfulPendingPayment(){
+        var options = {
+            series: [94, 12],
+            labels: ['Successful', 'Pending'],
+            chart: {
+                type: 'donut',
+            },
+            responsive: [{
+                breakpoint: 480,
+                options: {
+                chart: {
+                    width: 200
+                },
+                legend: {
+                    position: 'bottom'
+                }
+                }
+            }]
+        };
+
+        var chart = new ApexCharts(document.querySelector("#divSuccessPendingPaymentChart"), options);
+        chart.render();
+    }
+</script>
+<!-- Apex js-->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+<script src="~/lib/apexcharts/apexcharts.js"></script>
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <!-- start counter -->
+    <div class="row">
+        <div class="col-xl-4 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Total Revenue">Total Revenue</h5>
+                            <h3 class="my-2 py-1"><span id="spanTotalRevenue" data-plugin="counterup"> £125,000</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Total Expenses">Total Expenses</h5>
+                            <h3 class="my-2 py-1"><span id="spanTotalExpenses" data-plugin="counterup">£78,500</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-follow-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Pending Invoices">Pending Invoices</h5>
+                            <h3 class="my-2 py-1"><span id="spanPendingInvoices" data-plugin="counterup">18</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-unfollow-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Pending Payments">Pending Payments</h5>
+                            <h3 class="my-2 py-1"><span id="spanPendingPayments" data-plugin="counterup">6</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Outstanding Customer Balance">Outstanding Customer Balance</h5>
+                            <h3 class="my-2 py-1"><span id="spanOutstandingCustomerBalance" data-plugin="counterup">£42,300</span></h3>
+                        </div>
+                        <div class="avatar-sm">
+                            <span class="avatar-title bg-soft-primary rounded">
+                                <i class="ri-user-follow-fill font-20 text-primary"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end counter -->
+    <!-- start graph chart -->
+    <div class="row gy-4">
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Revenue vs Expense Trend</h5>
+                </div>
+                <div class="card-body">
+                    <div id="divRevenueExpenseChart"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Successful vs Pending Payments</h5>
+                </div>
+                <div class="card-body">
+                    <div id="divSuccessPendingPaymentChart"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Notifications / Alerts</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger" role="alert">
+                        <i class="mdi mdi-block-helper me-2"></i> Invoice INV002 overdue (5 days)
+                    </div>
+                    <div class="alert alert-warning" role="alert">
+                        <i class="mdi mdi-alert-outline me-2"></i> Expense approval pending
+                    </div>
+                    <div class="alert alert-info" role="alert">
+                        <i class="mdi mdi-alert-circle-outline me-2"></i> Payment gateway failure
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end graph chart -->    
+</div>

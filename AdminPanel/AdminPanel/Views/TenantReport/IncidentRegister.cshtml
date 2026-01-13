@@ -1,0 +1,115 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "Incidents & Safeguarding Reports");
+    ViewData["Title"] = "Incidents & Safeguarding Reports";
+    ViewData["HeaderTitle"] = "Incident Register List";
+}
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <div class="row" id="search-filter">
+        @Html.Hidden("SearchText")
+        @Html.Hidden("SortLength")
+        <div class="col-12">
+            <div class="card filterCard">
+                <div class="card-header d-flex justify-content-between align-items-center" onclick="js_filterCollapse(this)">
+                    <b><i class="fa fa-filter"></i> Filter</b>
+                    <button type="button" class="btn btn-outline-dark btn-sm"><i class="fa fa-minus"></i></button>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-xxl-3 col-xl-4 col-lg-4 col-md-6 col-sm-6 col-12 form-group">
+                            <label>Date Wise</label>
+                            <div class="d-flex align-items-center gap-2">
+                                <input id="dtStartDate" class="form-control" type="date" autocomplete="off" />
+                                &nbsp;
+                                <input id="dtEndDate" class="form-control" type="date" autocomplete="off" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card mb-4">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h4 class="header-title"><i class="fa fa-th-list"></i> @ViewData["HeaderTitle"]</h4>
+                    <div class="d-flex align-items-center justify-content-end">
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="ddlSortLength" class="form-select form-select-sm text-nowrap" style="width:100px;">
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                                <option value="0">All</option>
+                            </select>
+                            <form>
+                                <input type="text" id="txtSearchText"
+                                       class="form-control form-control-sm text-nowrap"
+                                       placeholder="Search Here..." />
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="dtblIncidentRegisterSort" class="table table-striped table-bordered mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width:5%; text-align:center;">Sr.No.</th>
+                                    <th>ID</th>
+                                    <th>User</th>
+                                    <th>Type</th>
+                                    <th>Severity</th>
+                                    <th>Date</th>
+                                    <th>Safeguarding</th>
+                                    <th>Status</th>
+                                    <th>Manager Notified</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>INC-301</td>
+                                    <td>John S</td>
+                                    <td>Fall</td>
+                                    <td>High</td>
+                                    <td>01-03-2025</td>
+                                    <td>Yes</td>
+                                    <td>Open</td>
+                                    <td>Yes</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script async>
+    $(document).ready(function () {
+        $('#dtblIncidentRegisterSort').DataTable({
+            "bProcessing": true,
+            "bDestroy": true,
+            "order": [[0, "asc"]], // Default sorting on the first column
+            "paging": false,
+            "searching": false,
+            "info": false,
+            "sDom": "lfrti",
+            columnDefs: [
+                { orderable: false, targets: 'no-sort' }
+            ]
+        });
+    });
+</script>

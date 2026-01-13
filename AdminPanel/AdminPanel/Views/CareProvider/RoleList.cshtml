@@ -1,0 +1,180 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("User Management", "Role");
+    ViewData["Title"] = "Role";
+    ViewData["HeaderTitle"] = "Role List";
+}
+<script>
+    function AddNewRole(){
+        $("#headModalTitle").text("Add Role Details");
+        $("#btnSave").show();
+        $("#modalRole").modal('show');
+    }
+    function EditRole(){
+        $("#headModalTitle").text("Edit Role Details");
+        $("#btnSave").show();
+        $("#modalRole").modal('show');
+    }
+    function ViewRole(){
+        $("#headModalTitle").text("View Role Details");
+        $("#btnSave").hide();
+        $("#modalRole").modal('show');
+    }
+    function DeleteRole(){
+        if (!confirm('Do you want delete record?')) {
+            return;
+        }
+    }
+</script>
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <div class="row" id="search-filter">        
+        @Html.Hidden("SearchText")
+        @Html.Hidden("SortLength")
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h4 class="header-title"><i class="fa fa-th-list"></i> @ViewData["HeaderTitle"]</h4>
+                    <div class="d-flex align-items-center justify-content-end">
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="ddlSortLength" class="form-select form-select-sm text-nowrap" style="width:100px;">
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                                <option value="0">All</option>
+                            </select>
+                            <form>
+                                <input type="text" id="txtSearchText"
+                                       class="form-control form-control-sm text-nowrap"
+                                       placeholder="Search Here..." />
+                            </form>
+                            <button class="btn btn-primary btn-sm btn-wth-icon text-nowrap"
+                                    onclick="AddNewRole();">
+                                <i class="fa fa-plus"></i>Add New
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="dtblRoleSort" class="table table-striped table-bordered mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width:5%; text-align:center;">Sr.No.</th>
+                                    <th>RoleID</th>
+                                    <th>Role Name</th>
+                                    <th>Description</th>
+                                    <th>Created by</th>
+                                    <th>Created at</th>                                    
+                                    <th style="width:10%; text-align:center;" class="noExport no-sort">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>1</td>
+                                    <td>Manager</td>
+                                    <td>This role handles all subscribers</td>
+                                    <td>CareSysPro</td>
+                                    <td>30-12-2025</td>                                    
+                                    <td style="text-align:center;">
+                                        <div class="d-flex align-items-center ActionBtn gap-1">
+                                            <a class="action-btn edit" title="Edit Details" onclick="EditRole()"><i class="ri-pencil-fill"></i></a>
+                                            <a class="action-btn delete" title="Delete Details" onclick="javascript: DeleteRole()"><i class="ri-delete-bin-2-fill"></i></a>
+                                            <a class="action-btn view" title="View Details" onclick="ViewRole()"><i class="ri-eye-fill"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>2</td>
+                                    <td>Carer</td>
+                                    <td>This role handles all plans regarding care</td>
+                                    <td>CareSysPro</td>
+                                    <td>30-12-2025</td>                                    
+                                    <td style="text-align:center;">
+                                        <div class="d-flex align-items-center ActionBtn gap-1">
+                                            <a class="action-btn edit" title="Edit Details" onclick="EditRole()"><i class="ri-pencil-fill"></i></a>
+                                            <a class="action-btn delete" title="Delete Details" onclick="javascript: DeleteRole()"><i class="ri-delete-bin-2-fill"></i></a>
+                                            <a class="action-btn view" title="View Details" onclick="ViewRole()"><i class="ri-eye-fill"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Model Popup for Start *@
+<div class="modal fade" id="modalRole" tabindex="-1" aria-labelledby="modalRoleLabel"
+     aria-hidden="true" data-bs-keyboard="false" data-bs-backdrop="static">
+    <form>
+        <div class="modal-dialog">
+            <div class="modal-content draggable">
+                <div class="modal-header">
+                    <h5 id="headModalTitle" class="modal-title">
+                        Add Role Details
+                    </h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ri-close-fill"></i>
+                    </button>
+                    <input type="hidden" id="hdnRoleId" />
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Role Name </label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtRoleName" class="form-control" maxlength="150" autocomplete="off" value="Manager" />
+                            <span id="spanRoleName" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Description </label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtDescription" class="form-control" maxlength="10" autocomplete="off" value="This role handles all subscribers" />
+                            <span id="spanDescription" class="text-danger field-validation-valid"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnSave" class="btn btn-success" onclick="SubmitData()">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<script async>
+    $(document).ready(function () {
+        $('#dtblRoleSort').DataTable({
+            "bProcessing": true,
+            "bDestroy": true,
+            "order": [[0, "asc"]], // Default sorting on the first column
+            "paging": false,
+            "searching": false,
+            "info": false,
+            "sDom": "lfrti",
+            columnDefs: [
+                { orderable: false, targets: 'no-sort' }
+            ]
+        });
+    });
+</script>

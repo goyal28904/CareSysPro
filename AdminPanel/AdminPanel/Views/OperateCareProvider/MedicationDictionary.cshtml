@@ -1,0 +1,290 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "Medication Dictionary");
+    ViewData["Title"] = "Medication Dictionary";
+    ViewData["HeaderTitle"] = "Medication Dictionary List";
+}
+<script>
+    function AddNewMedicationDictionary(){
+        $("#headModalTitle").text("Add Medication Details");
+        $("#btnSave").show();
+        $("#modalAddMedication").modal('show');
+    }
+    function EditMedicationDictionary(){
+        $("#headModalTitle").text("Edit Medication Details");
+        $("#btnSave").show();
+        $("#modalAddMedication").modal('show');
+    }
+    function ViewMedicationDictionary(){
+        $("#headModalTitle").text("View Medication Details");
+        $("#btnSave").hide();
+        $("#modalAddMedication").modal('show');
+    }
+</script>
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <div class="row" id="search-filter">
+        @Html.Hidden("SearchText")
+        @Html.Hidden("SortLength")
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h4 class="header-title"><i class="fa fa-th-list"></i> @ViewData["HeaderTitle"]</h4>
+                    <div class="d-flex align-items-center justify-content-end">
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="ddlSortLength" class="form-select form-select-sm text-nowrap" style="width:100px;">
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                                <option value="0">All</option>
+                            </select>
+                            <form>
+                                <input type="text" id="txtSearchText"
+                                       class="form-control form-control-sm text-nowrap"
+                                       placeholder="Search Here..." />
+                            </form>
+                            <button class="btn btn-primary btn-sm btn-wth-icon text-nowrap"
+                                    onclick="AddNewMedicationDictionary();">
+                                <i class="fa fa-plus"></i>Add New
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width:5%; text-align:center;">Sr.No.</th>
+                                    <th>ID</th>
+                                    <th>Medication Name</th>
+                                    <th>Brand</th>
+                                    <th>Generic</th>
+                                    <th>Form</th>
+                                    <th>Strength</th>
+                                    <th>Route</th>
+                                    <th>Controlled</th>
+                                    <th>Source</th>
+                                    <th>Status</th>
+                                    <th style="width:10%; text-align:center;" class="noExport no-sort">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>M001</td>
+                                    <td>Paracetamol</td>
+                                    <td>Calpol</td>
+                                    <td>Paracetamol</td>
+                                    <td>Tablet</td>
+                                    <td>500 mg</td>
+                                    <td>Oral</td>
+                                    <td>No</td>
+                                    <td>dm+d</td>
+                                    <td>Active</td>
+                                    <td style="text-align:center;">
+                                        <div class="d-flex align-items-center ActionBtn gap-1">
+                                            <a class="action-btn edit" title="Edit Details" onclick="EditMedicationDictionary()"><i class="ri-pencil-fill"></i></a>
+                                            <a class="action-btn view" title="View Details" onclick="ViewMedicationDictionary()"><i class="ri-eye-fill"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>M002</td>
+                                    <td>Ibuprofen</td>
+                                    <td>Brufen</td>
+                                    <td>Ibuprofen</td>
+                                    <td>Tablet</td>
+                                    <td>200 mg</td>
+                                    <td>Oral</td>
+                                    <td>No</td>
+                                    <td>dm+d</td>
+                                    <td>Active</td>
+                                    <td style="text-align:center;">
+                                        <div class="d-flex align-items-center ActionBtn gap-1">
+                                            <a class="action-btn edit" title="Edit Details" onclick="EditMedicationDictionary()"><i class="ri-pencil-fill"></i></a>
+                                            <a class="action-btn view" title="View Details" onclick="ViewMedicationDictionary()"><i class="ri-eye-fill"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>M003</td>
+                                    <td>Liquid Iron Supplement</td>
+                                    <td>FerroPlus</td>
+                                    <td>Ferrous Sulphate</td>
+                                    <td>Liquid</td>
+                                    <td>5 mg/5 ml</td>
+                                    <td>Oral</td>
+                                    <td>No</td>
+                                    <td>Custom</td>
+                                    <td>Active</td>
+                                    <td style="text-align:center;">
+                                        <div class="d-flex align-items-center ActionBtn gap-1">
+                                            <a class="action-btn edit" title="Edit Details" onclick="EditMedicationDictionary()"><i class="ri-pencil-fill"></i></a>
+                                            <a class="action-btn view" title="View Details" onclick="ViewMedicationDictionary()"><i class="ri-eye-fill"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Model Popup for Start *@
+<div class="modal fade" id="modalAddMedication" tabindex="-1" aria-labelledby="modalAddMedicationLabel"
+     aria-hidden="true" data-bs-keyboard="false" data-bs-backdrop="static">
+    <form>
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content draggable">
+                <div class="modal-header">
+                    <h5 id="headModalTitle" class="modal-title">
+                        Add Medication Details
+                    </h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ri-close-fill"></i>
+                    </button>
+                    <input type="hidden" id="hdnMedicationId" />
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Medication Name</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtMedicationName" class="form-control" maxlength="100" autocomplete="off" value="Liquid Iron Supplement" />
+                            <span id="spanMedicationName" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Generic Name</label>                            
+                            <input type="text" id="txtGenericName" class="form-control" maxlength="100" autocomplete="off" value="Ferrous Sulphate" />
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Brand Name</label>
+                            <input type="text" id="txtBrand" class="form-control" maxlength="100" autocomplete="off" value="Liquid Iron Supplement" />                            
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Form</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlForm" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Tablet" selected>Michael Green</option>
+                                <option value="Capsule">Capsule</option>
+                                <option value="Liquid">Liquid</option>
+                                <option value="Injection">Injection</option>
+                                <option value="Cream">Cream</option>
+                            </select>
+                            <span id="spanForm" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Strength</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtStrength" class="form-control" maxlength="100" autocomplete="off" value="Ferrous Sulphate" />
+                            <span id="spanStrength" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Route</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlRoute" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Oral" selected>Yes</option>
+                                <option value="Topical">Topical</option>
+                                <option value="Injection">Injection</option>
+                                <option value="Inhalation">Inhalation</option>
+                            </select>
+                            <span id="spanRoute" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Controlled Drug</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlControlledDrug" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Yes" selected>Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                            <span id="spanControlledDrug" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Notes</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtNotes" class="form-control" maxlength="250" autocomplete="off" value="Ferrous Sulphate" />
+                            <span id="spanNotes" class="text-danger field-validation-valid"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnSave" class="btn btn-success" onclick="SubmitData()">Save</button>                    
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@* Model Popup for Start *@
+<div class="modal fade" id="modalMAR" tabindex="-1" aria-labelledby="modalMARLabel"
+     aria-hidden="true" data-bs-keyboard="false" data-bs-backdrop="static">
+    <form>
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content draggable">
+                <div class="modal-header">
+                    <h5 class="modal-title">MAR → Add Medication</h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ri-close-fill"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Medication Name</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlMedication" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Paracetamol 500 mg Tablet" selected>Paracetamol 500 mg Tablet</option>                                
+                                <option value="Paracetamol 250 mg/5 ml Liquid">Paracetamol 250 mg/5 ml Liquid</option>
+                                <option value="Liquid Iron Supplement">Liquid Iron Supplement</option>
+                            </select>                           
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Form</label>
+                            <input type="text" id="txtForm" class="form-control" autocomplete="off" value="Tablet" />
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Strength</label>
+                            <input type="text" id="txtStrength" class="form-control" autocomplete="off" value="500 mg" />
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Route</label>
+                            <input type="text" id="txtRoute" class="form-control" autocomplete="off" value="Oral" />
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Controlled Drug</label>
+                            <input type="text" id="txtControlledDrug" class="form-control" autocomplete="off" value="No" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">                    
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

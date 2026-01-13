@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Views\RegisterManager\3t1ysfqk.th2~" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Insight.Database.Providers.MsSqlClient" Version="8.0.5" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="8.0.22" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="10.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="InfrastructureLayer">
+      <HintPath>..\InfrastructureLayer\bin\Debug\net8.0\InfrastructureLayer.dll</HintPath>
+    </Reference>
+    <Reference Include="InterfaceLayer">
+      <HintPath>..\InterfaceLayer\bin\Debug\net8.0\InterfaceLayer.dll</HintPath>
+    </Reference>
+    <Reference Include="ModelLayer">
+      <HintPath>..\ModelLayer\bin\Debug\net8.0\ModelLayer.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

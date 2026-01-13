@@ -1,0 +1,173 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "Notifications & Alerts");
+    ViewData["Title"] = "Notifications & Alerts";
+    ViewData["HeaderTitle"] = "Notification List";
+}
+<script>        
+    function AddNewNotification(){
+        $("#headModalTitle").text("Edit Notification Details");
+        $("#btnSave").show();
+        $("#modalNotification").modal('show');
+    }
+    function EditNotification(){
+        $("#headModalTitle").text("Edit Notification Details");
+        $("#btnSave").show();
+        $("#modalNotification").modal('show');
+    }
+    function ViewNotification(){
+        $("#headModalTitle").text("View Notification Details");
+        $("#btnSave").hide();
+        $("#modalNotification").modal('show');
+    }
+    function DeleteNotification(){
+        if (!confirm('Do you want delete record?')) {
+            return;
+        }
+    }
+</script>
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <div class="row" id="search-filter">
+        @Html.Hidden("SearchText")
+        @Html.Hidden("SortLength")
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h4 class="header-title"><i class="fa fa-th-list"></i> @ViewData["HeaderTitle"]</h4>
+                    <div class="d-flex align-items-center justify-content-end">
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="ddlSortLength" class="form-select form-select-sm text-nowrap" style="width:100px;">
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                                <option value="0">All</option>
+                            </select>
+                            <form>
+                                <input type="text" id="txtSearchText"
+                                       class="form-control form-control-sm text-nowrap"
+                                       placeholder="Search Here..." />
+                            </form>
+                            <button class="btn btn-primary btn-sm btn-wth-icon text-nowrap"
+                                    onclick="AddNewNotification();">
+                                <i class="fa fa-plus"></i>Add New
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="dtblManageNotifySort" class="table table-striped table-bordered mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width:5%; text-align:center;">Sr.No.</th>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Scheduled</th>
+                                    <th>Read</th>
+                                    <th style="width:10%; text-align:center;" class="noExport no-sort">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>N01</td>
+                                    <td>Shift Reminder</td>
+                                    <td>Staff</td>
+                                    <td>Active</td>
+                                    <td>04-04-2025 08:00</td>
+                                    <td>12</td>
+                                    <td style="text-align:center;">
+                                        <div class="d-flex align-items-center ActionBtn gap-1">
+                                            <a class="action-btn edit" title="Edit Details" onclick="EditNotification()"><i class="ri-pencil-fill"></i></a>
+                                            <a class="action-btn view" title="View Details" onclick="ViewNotification()"><i class="ri-eye-fill"></i></a>
+                                            <a class="action-btn delete" title="Delete Details" onclick="DeleteNotification()"><i class="fas fa-trash"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Model Popup for Start *@
+<div class="modal fade" id="modalNotification" tabindex="-1" aria-labelledby="modalNotificationLabel"
+     aria-hidden="true" data-bs-keyboard="false" data-bs-backdrop="static">
+    <form>
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content draggable">
+                <div class="modal-header">
+                    <h5 id="headModalTitle" class="modal-title">Add Notification Details</h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ri-close-fill"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Title</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtTitle" class="form-control" value="Shift Reminder" />
+                            <span id="spanTitle" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Send To</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlSendTo" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Staff" selected>Staff</option>
+                            </select>
+                            <span id="spanSendTo" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Message</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtMessage" class="form-control" value="Your shift starts at 9 AM tomorrow" />
+                            <span id="spanMessage" class="text-danger field-validation-valid"></span>
+                        </div>                        
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnSave" class="btn btn-success" onclick="SubmitData()">Send</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<script async>
+    $(document).ready(function () {
+        $('#dtblManageNotifySort').DataTable({
+            "bProcessing": true,
+            "bDestroy": true,
+            "order": [[0, "asc"]], // Default sorting on the first column
+            "paging": false,
+            "searching": false,
+            "info": false,
+            "sDom": "lfrti",
+            columnDefs: [
+                { orderable: false, targets: 'no-sort' }
+            ]
+        });
+    });
+</script>

@@ -1,0 +1,81 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "");
+    ViewData["Title"] = "Dashboard";
+}
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <!-- start counter -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6" style="cursor:pointer;" onclick="window.location.href='/TenantReport/ServiceUserSummary?reqType=Tenant'">
+            <div class="widget-simple text-center card">
+                <div class="card-body">
+                    <h3 class="text-success mt-0"><span data-plugin="counterup">248</span></h3>
+                    <p class="text-muted mb-0">Total Active Service Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6" style="cursor:pointer;" onclick="window.location.href='/TenantReport/ShiftRota?reqType=Tenant'">
+            <div class="widget-simple text-center card">
+                <div class="card-body">
+                    <h3 class="text-primary mt-0"><span data-plugin="counterup">1,324</span></h3>
+                    <p class="text-muted mb-0">Total Shifts</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6" style="cursor:pointer;" onclick="window.location.href='/TenantReport/TaskCompletion?reqType=Tenant'">
+            <div class="widget-simple text-center card">
+                <div class="card-body">
+                    <h3 class="text-pink mt-0"><span data-plugin="counterup">91</span></h3>
+                    <p class="text-muted mb-0">Task Completion %</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6" style="cursor:pointer;" onclick="window.location.href='/TenantReport/CareNotes?reqType=Tenant'">
+            <div class="widget-simple text-center card">
+                <div class="card-body">
+                    <h3 class="text-purple mt-0"><span data-plugin="counterup">88</span></h3>
+                    <p class="text-muted mb-0">Notes Compliance %</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6" style="cursor:pointer;" onclick="window.location.href='/TenantReport/MARAdmin?reqType=Tenant'">
+            <div class="widget-simple text-center card">
+                <div class="card-body">
+                    <h3 class="text-success mt-0"><span data-plugin="counterup">96</span></h3>
+                    <p class="text-muted mb-0">Medication Compliance %</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6" style="cursor:pointer;" onclick="window.location.href='/TenantReport/IncidentRegister?reqType=Tenant'">
+            <div class="widget-simple text-center card">
+                <div class="card-body">
+                    <h3 class="text-primary mt-0"><span data-plugin="counterup">12</span></h3>
+                    <p class="text-muted mb-0">Open Incidents</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="widget-simple text-center card">
+                <div class="card-body">
+                    <h3 class="text-pink mt-0"><span data-plugin="counterup">3</span></h3>
+                    <p class="text-muted mb-0">Safeguarding Alerts</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

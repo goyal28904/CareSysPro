@@ -1,0 +1,381 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "Notification");
+    ViewData["Title"] = "Notification";
+    ViewData["HeaderTitle"] = "Notification List";
+}
+<style>
+    .cke_notifications_area {
+        display: none !important;
+    }
+</style>
+<script src="~/ckeditor/ckeditor.js"></script>
+<script src="~/js/ajaxgrid.js"></script>
+<script type="text/javascript">
+    _accessUrl = "/Admin/GetNotificationList";
+    _gridDivId = 'dvGridData';
+    $(document).ready(function () {
+        // code for PageSize Start
+        if ($("#ddlSortLength option[value='" + _pageSize + "']").val() === undefined) {
+            var selectElement = document.getElementById('ddlSortLength');
+            selectElement.add(new Option(_pageSize));
+        }
+        $('#ddlSortLength').val(_pageSize);
+        $("#SortLength").val($("#ddlSortLength").val());
+        //code for PageSize End
+
+        searchRequest();
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        $('#txtSearchText').keydown(function(event) {
+            if (event.keyCode == 13) {
+                event.preventDefault();
+                $("#SearchText").val($("#txtSearchText").val());
+                searchRequest();
+            }
+        });
+
+        $('#ddlSortLength').change(function () {
+            $("#SortLength").val($("#ddlSortLength").val());
+            searchRequest();
+        });
+
+        CKEDITOR.replace('txtDescription');
+        CKEDITOR.editorConfig = function (config) {
+            ignoreEmptyParagraph = true;
+        };
+
+        //Fill dropdownlist        
+        BindNotifyTypeList(0);
+    });
+</script>
+<script>    
+    function BindNotifyTypeList(_notifyTypeId) {
+        $(".blockUI").show();
+        return $.ajax({
+            type: "POST",
+            url: "/Dropdown/GetDropdownList?ActionType=GetNotifyTypeData&RecordId=0",
+            datatype: "json",
+            traditional: true,
+            success: function (data) {
+                $(".blockUI").hide();
+                $("#ddlNotificationType").empty();
+                for (var i = 0; i < data.length; i++) {
+                    $('#ddlNotificationType').append('<option value=' + data[i].value + '>' + data[i].text + '</option>');
+                }
+                if(_notifyTypeId>0){
+                   $('#ddlNotificationType').val(_notifyTypeId);
+                }
+                else{
+                    $('#ddlNotificationType').val(0);
+                }
+            }
+        });
+    }
+
+    function ClearForm(){
+        $("#hdnNotificationId").val(0);
+        $("#ddlNotificationType").val(0);
+        $("#txtTitle").val('');
+        CKEDITOR.instances.txtDescription.setData('');
+        $("#chkSend").prop("checked", false);
+
+        $("#spanNotificationType").text('');
+        $("#spanTitle").text('');
+        $("#spanDescription").text('');
+    }
+
+    function ValidateForm(){
+        var bValid = true;
+
+        if ($('#ddlNotificationType').val() == null || $('#ddlNotificationType').val() == undefined ||
+            $('#ddlNotificationType').val() == "undefined" || $('#ddlNotificationType').val() == "" ||
+            $('#ddlNotificationType').val() == "--Select--" || $('#ddlNotificationType').val() == "0"
+        ) {
+            $("#spanNotificationType").text("Please select notification type");
+            bValid = false;
+        }
+        else {
+            $("#spanNotificationType").text("");
+        }
+
+        if ($('#txtTitle').val() == null || $('#txtTitle').val() == undefined ||
+            $('#txtTitle').val() == "undefined" || $('#txtTitle').val() == "") {
+            $("#spanTitle").text("Please enter title");
+            bValid = false;
+        }
+        else {
+            $("#spanTitle").text("");
+        }
+
+        if (CKEDITOR.instances.txtDescription.getData() == null ||
+            CKEDITOR.instances.txtDescription.getData() == undefined ||
+            CKEDITOR.instances.txtDescription.getData() == "undefined" ||
+            CKEDITOR.instances.txtDescription.getData() == ""
+        ) {
+            $("#spanDescription").text("Please enter description");
+            bValid = false;
+        }
+        else {
+            $("#spanDescription").text("");
+        }
+
+        if (bValid) return true;
+        else return false;
+    }
+
+    function AddNewNotification(){
+        ClearForm();
+        $("#headModalTitle").text("Add Notification Details");
+        $("#btnSave").show();
+        $("#modalNotification").modal('show');
+    }
+
+    function SubmitData() {
+        if (ValidateForm()) {
+            var formData = new FormData();
+            if($("#hdnNotificationId").val() > 0)
+            {
+                formData.append("ActionType", 'Update');
+                formData.append("NotificationHashId", $("#hdnNotificationHashId").val());
+            }
+            else{
+                formData.append("ActionType", 'Insert');
+                formData.append("NotificationHashId", '00000000-0000-0000-0000-000000000000');
+            }
+
+            formData.append("NotificationTypeId", $("#ddlNotificationType").val());
+            formData.append("NotificationTitle", $("#txtTitle").val());
+            formData.append("NotificationDesc", CKEDITOR.instances.txtDescription.getData());
+            formData.append("IsSend", $('#chkSend').prop('checked'));
+            formData.append("UserId", @Security.CurrentUser.UserId);
+            formData.append("IsActive", 1);
+
+            $(".blockUI").show();
+            $.ajax({
+                url: "/Admin/AddEditNotification",
+                type: 'POST',
+                contentType: false,
+                processData: false,
+                data: formData,
+                success: function (data) {
+                    $(".blockUI").hide();
+                    if (data != null && data.isSuccess==false) {
+                        alert(data.message);
+                        searchRequest();
+                    }
+                    else if (data != null && data.isSuccess == true) {
+                        alert(data.message);
+                        searchRequest();
+                        $("#modalNotification").modal('hide');
+                    }
+                    else {
+                        alert("Error!");
+                    }
+                }
+            });
+        }
+    }
+
+    function EditViewNotification(_NotificationHashId,_RequestType){
+        $(".blockUI").show();
+        ClearForm();
+        if(_RequestType=="edit"){
+            $("#headModalTitle").text("Edit Notification Details");
+            $('#ddlNotificationType').attr('disabled',false);
+            $('#txtTitle').attr('disabled',false);
+
+            //Set the data and make disable ckEditor
+            setTimeout(function () {
+                CKEDITOR.instances.txtDescription.setReadOnly(false);
+            }, 1000);
+
+            $('#chkSend').attr('disabled',false);
+            $("#btnSave").text("Update");
+            $("#btnSave").show();
+        }
+        else{
+            $("#headModalTitle").text("View Notification Details");
+            $('#ddlNotificationType').attr('disabled',true);
+            $('#txtTitle').attr('disabled',true);
+           
+            //Set the data and make disable ckEditor
+            setTimeout(function () {               
+                CKEDITOR.instances.txtDescription.setReadOnly(true);
+            }, 1000);
+
+            $('#chkSend').attr('disabled',true);
+            $("#btnSave").hide();
+        }
+        $.ajax({
+            type: "Get",
+            url: "/Admin/GetNotificationDataById?_NotificationId=" + _NotificationHashId,
+            datatype: "Json",
+            traditional: true,
+            success: function (data) {
+                $(".blockUI").hide();
+                if (data != null) {
+                    $('#hdnNotificationId').val(data.notificationId);
+                    $('#hdnNotificationHashId').val(_NotificationHashId);
+
+                    BindNotifyTypeList(data.notificationTypeId);
+
+                    $('#txtTitle').val(data.notificationTitle);
+
+                    //Set the data and make disable ckEditor
+                    setTimeout(function () {
+                        CKEDITOR.instances.txtDescription.setData(data.notificationDesc);
+                    }, 1000);
+
+                    if(data.isSend==1)
+                       $('#chkSend').prop("checked",true);
+                    else $('#chkSend').prop("checked",false);
+                }
+                $("#modalNotification").modal('show');
+            }
+        });
+    }
+
+    function DeleteNotification(_NotificationHashId){
+        if (!confirm('Do you want delete record?')) {
+            return;
+        }
+        var formData = new FormData();
+        formData.append("ActionType", 'Delete');
+        formData.append("NotificationHashId", _NotificationHashId);
+        formData.append("NotificationTypeId", '0');
+        formData.append("NotificationTitle", '');
+        formData.append("NotificationDesc", '');
+        formData.append("IsSend", 0);
+        formData.append("UserId", @Security.CurrentUser.UserId);
+        formData.append("IsActive", 0);
+
+        $(".blockUI").show();
+        $.ajax({
+            url: "/Admin/AddEditNotification",
+            type: 'Post',
+            contentType: false,
+            processData: false,
+            data: formData,
+            success: function (data) {
+                $(".blockUI").hide();
+                if (data != null && data.isSuccess==false) {
+                    alert(data.message);
+                }
+                else if (data != null && data.isSuccess == true) {
+                    alert(data.message);
+                    searchRequest();
+                }
+                else {
+                    alert("Error!");
+                }
+            }
+        });
+    }
+</script>
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <div class="row" id="search-filter">        
+        @Html.Hidden("SearchText")
+        @Html.Hidden("SortLength")
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h4 class="header-title"><i class="fa fa-th-list"></i> @ViewData["HeaderTitle"]</h4>
+                    <div class="d-flex align-items-center justify-content-end">
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="ddlSortLength" class="form-select form-select-sm text-nowrap" style="width:100px;">
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                                <option value="0">All</option>
+                            </select>
+                            <form>
+                                <input type="text" id="txtSearchText"
+                                       class="form-control form-control-sm text-nowrap"
+                                       placeholder="Search Here..." />
+                            </form>
+                            <button class="btn btn-primary btn-sm btn-wth-icon text-nowrap"
+                                    onclick="AddNewNotification();">
+                                <i class="fa fa-plus"></i>Add New
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="dvGridData" class="table-responsive">
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Model Popup for Start *@
+<div class="modal fade" id="modalNotification" tabindex="-1" aria-labelledby="modalNotificationLabel"
+     aria-hidden="true" data-bs-keyboard="false" data-bs-backdrop="static">
+    <form>
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content draggable">
+                <div class="modal-header">
+                    <h5 id="headModalTitle" class="modal-title">
+                        Add Notification Details
+                    </h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ri-close-fill"></i>
+                    </button>
+                    <input type="hidden" id="hdnNotificationId" value="0" />
+                    <input type="hidden" id="hdnNotificationHashId" />
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Notification Type</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlNotificationType" class="form-control">
+                            </select>
+                            <span id="spanNotificationType" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Title</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtTitle" class="form-control" maxlength="150" autocomplete="off" />
+                            <span id="spanTitle" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Description</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <textarea type="text" id="txtDescription" name="txtBody" class="form-control bg-indigo-light-5" rows="8"></textarea>
+                            <span id="spanDescription" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Notification Send </label>
+                            <label><input type="checkbox" id="chkSend" /></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnSave" class="btn btn-success" onclick="SubmitData()">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

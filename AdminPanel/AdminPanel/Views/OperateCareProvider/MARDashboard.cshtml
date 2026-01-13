@@ -1,0 +1,117 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "MAR Dashboard");
+    ViewData["Title"] = "MAR Dashboard";
+    ViewData["HeaderTitle"] = "MAR Dashboard";
+}
+<script>
+    function GetMarList(){
+        window.location.href="/OperateCareProvider/MARList?reqType=Tenant";
+    }
+</script>
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h4 class="header-title"><i class="fa fa-th-list"></i> @ViewData["HeaderTitle"]</h4>
+                    <div class="d-flex align-items-center justify-content-end">
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="ddlServiceUser" class="form-select form-select-sm text-nowrap" 
+                                    style="width:100px;" onchange="GetMarList()">
+                                <option value="--Select--" selected>--Select Service User--</option>
+                                <option value="John">John</option>
+                                <option value="Mary">Mary</option>
+                            </select>
+                            <button class="btn btn-primary btn-sm btn-wth-icon text-nowrap"
+                                    onclick="window.location.href='/OperateCareProvider/MonthlyMAR?reqType=Tenant'">
+                                <i class="fa fa-eye"></i>View Monthly MAR
+                            </button>
+                            <button class="btn btn-primary btn-sm btn-wth-icon text-nowrap">
+                                <i class="fa fa-file-download"></i>Download Report
+                            </button>
+                            <button class="btn btn-primary btn-sm btn-wth-icon text-nowrap">
+                                <i class="ri-file-settings-fill"></i>Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6" style="cursor:pointer;" onclick="window.location.href='/OperateCareProvider/MARList?reqType=Tenant'">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Today’s Due Medications">Today’s Due Medications</h5>
+                            <h3 class="my-2 py-1"><span id="spanDueMedication" data-plugin="counterup">12</span></h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6" style="cursor:pointer;" onclick="window.location.href='/OperateCareProvider/MARList?reqType=Tenant'">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Missed Medications">Missed Medications</h5>
+                            <h3 class="my-2 py-1"><span id="spanMissedMedication" data-plugin="counterup">2</span></h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6" style="cursor:pointer;" onclick="window.location.href='/OperateCareProvider/MARList?reqType=Tenant'">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Refused Medications">Refused Medications</h5>
+                            <h3 class="my-2 py-1"><span id="spanRefuseMedication" data-plugin="counterup">1</span></h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6" style="cursor:pointer;" onclick="window.location.href='/OperateCareProvider/MARList?reqType=Tenant'">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Overdue Entries">Overdue Entries</h5>
+                            <h3 class="my-2 py-1"><span id="spanOverdueEntry" data-plugin="counterup">3</span></h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6" style="cursor:pointer;" onclick="window.location.href='/OperateCareProvider/MARList?reqType=Tenant'">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="text-muted fw-normal mt-0 text-truncate" title="Upcoming Escalations">Upcoming Escalations</h5>
+                            <h3 class="my-2 py-1"><span id="spanUpcomingEscalation" data-plugin="counterup">1</span></h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

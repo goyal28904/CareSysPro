@@ -1,0 +1,57 @@
+﻿@model List<ModelLayer.NotificationEntity>
+@{
+    Layout = null;
+}
+<table id="dtblNotifySort" class="table table-striped table-bordered mb-0">
+    <thead>
+        <tr>
+            <th style="width:5%; text-align:center;">Sr.No.</th>
+            <th>Notification Type</th>
+            <th>Title</th>
+            <th>Send</th>
+            <th style="width:10%; text-align:center;" class="noExport no-sort">Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.RowNo</td>
+                    <td>@item.NotificationType</td>
+                    <td>@item.NotificationTitle</td>
+                    <td>@item.NotificationStatus</td>
+                    <td style="text-align:center;">
+                        <div class="d-flex align-items-center ActionBtn gap-1">
+                            <a class="action-btn edit" title="Edit Details" onclick="EditViewNotification('@item.NotificationHashId','edit')"><i class="ri-pencil-fill"></i></a>
+                            <a class="action-btn view" title="View Details" onclick="EditViewNotification('@item.NotificationHashId','view')"><i class="ri-eye-fill"></i></a>
+                            <a class="action-btn delete" title="Delete Details" onclick="DeleteNotification('@item.NotificationHashId')"><i class="fas fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr><td colspan="10" class="text-center">No record found.</td></tr>
+        }
+    </tbody>
+</table>
+@await Component.InvokeAsync("DataPaging", new { Modal = ViewBag.DataPagingModel })
+<script async>
+    $(document).ready(function () {
+        $('#dtblNotifySort').DataTable({
+            "bProcessing": true,
+            "bDestroy": true,
+            "order": [[0, "asc"]], // Default sorting on the first column
+            "paging": false,
+            "searching": false,
+            "info": false,
+            "sDom": "lfrti",
+            columnDefs: [
+                { orderable: false, targets: 'no-sort' }
+            ]
+        });
+    });
+</script>

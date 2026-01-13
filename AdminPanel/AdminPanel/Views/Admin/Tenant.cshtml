@@ -1,0 +1,528 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "Tenant");
+    ViewData["Title"] = "Tenant";
+    ViewData["HeaderTitle"] = "Tenant List";
+}
+<script src="~/js/ajaxgrid.js"></script>
+<script type="text/javascript">
+    _accessUrl = "/Admin/GetTenantList";
+    _gridDivId = 'dvGridData';
+    $(document).ready(function () {
+        // code for PageSize Start
+        if ($("#ddlSortLength option[value='" + _pageSize + "']").val() === undefined) {
+            var selectElement = document.getElementById('ddlSortLength');
+            selectElement.add(new Option(_pageSize));// add page size from Ajaxgrid if not have ddlSortLength
+        }
+        $('#ddlSortLength').val(_pageSize);// display selected page size
+        $("#SortLength").val($("#ddlSortLength").val());// add page size
+        //code for PageSize End
+
+        searchRequest();
+    });
+</script>
+<script>
+    $(document).ready(function () {        
+        $('#txtSearchText').keydown(function(event) {
+            if (event.keyCode == 13) {
+                event.preventDefault();
+                $("#SearchText").val($("#txtSearchText").val());
+                searchRequest();
+            }
+        });
+
+        $('#ddlSortLength').change(function () {
+            $("#SortLength").val($("#ddlSortLength").val());
+            searchRequest();
+        });
+    });
+</script>
+<script>
+    function ClearForm(){
+        $("#hdnTenantId").val(0);
+        $("#hdnTenantHashId").val('');
+        $("#txtBusinessName").val('');
+        $("#ddlSubscriptionPlan").val(0);
+        $("#txtContactPerson").val('');
+        $("#txtContactNo").val('');
+        $("#uploadLogo").val('');
+        $("#txtAddress").val('');
+        $("#txtState").val('');
+        $("#txtCountry").val('');
+        $("#txtPostalCode").val('');
+        $("#txtEmail").val('');
+        $("#ddlPasswordType").val(0);
+        
+        $("#spanBusinessName").text('');
+        $("#spanSubscriptionPlan").text('');
+        $("#spanContactPerson").text('');
+        $("#spanContactNo").text('');
+        $("#spanUploadLogo").text('');
+        $("#spanAddress").text('');
+        $("#spanState").text('');
+        $("#spanCountry").text('');
+        $("#spanPostalCode").text('');
+        $("#spanEmail").text('');
+        $("#spanPasswordType").text('');
+        $("#spanPassword").text('');
+        $("#spanConfirmPassword").text('');
+    }
+
+    function ValidateForm(){
+        var bValid = true;
+
+        if ($('#txtBusinessName').val() == null || $('#txtBusinessName').val() == undefined ||
+            $('#txtBusinessName').val() == "undefined" || $('#txtBusinessName').val() == ""
+        ) {
+            $("#spanBusinessName").text("Please enter business name");
+            bValid = false;
+        }
+        else {
+            $("#spanBusinessName").text("");
+        }
+
+        if ($('#ddlSubscriptionPlan').val() == null || $('#ddlSubscriptionPlan').val() == undefined ||
+            $('#ddlSubscriptionPlan').val() == "undefined" || $('#ddlSubscriptionPlan').val() == "" ||
+            $('#ddlSubscriptionPlan').val() == "--Select--" || $('#ddlSubscriptionPlan').val() == "0"
+        ) {
+            $("#spanSubscriptionPlan").text("Please select subscription plan");
+            bValid = false;
+        }
+        else {
+            $("#spanSubscriptionPlan").text("");
+        }
+
+        if ($('#txtContactPerson').val() == null || $('#txtContactPerson').val() == undefined ||
+            $('#txtContactPerson').val() == "undefined" || $('#txtContactPerson').val() == ""
+        ) {
+            $("#spanContactPerson").text("Please enter contact person");
+            bValid = false;
+        }
+        else {
+            $("#spanContactPerson").text("");
+        }
+
+        if ($('#txtContactNo').val() == null || $('#txtContactNo').val() == undefined ||
+            $('#txtContactNo').val() == "undefined" || $('#txtContactNo').val() == ""
+        ) {
+            $("#spanContactNo").text("Please enter contact number");
+            bValid = false;
+        }
+        else {
+            $("#spanContactNo").text("");
+        }
+
+        if ($('#txtAddress').val() == null || $('#txtAddress').val() == undefined ||
+            $('#txtAddress').val() == "undefined" || $('#txtAddress').val() == ""
+        ) {
+            $("#spanAddress").text("Please enter address");
+            bValid = false;
+        }
+        else {
+            $("#spanAddress").text("");
+        }
+
+        if ($('#txtState').val() == null || $('#txtState').val() == undefined ||
+            $('#txtState').val() == "undefined" || $('#txtState').val() == ""
+        ) {
+            $("#spanState").text("Please enter state name");
+            bValid = false;
+        }
+        else {
+            $("#spanState").text("");
+        }
+
+        if ($('#txtCountry').val() == null || $('#txtCountry').val() == undefined ||
+            $('#txtCountry').val() == "undefined" || $('#txtCountry').val() == ""
+        ) {
+            $("#spanCountry").text("Please enter country name");
+            bValid = false;
+        }
+        else {
+            $("#spanCountry").text("");
+        }
+
+        if ($('#txtPostalCode').val() == null || $('#txtPostalCode').val() == undefined ||
+            $('#txtPostalCode').val() == "undefined" || $('#txtPostalCode').val() == "" ||
+            $('#txtPostalCode').val() == "0"
+        ) {
+            $("#spanPostalCode").text("Please enter postal code");
+            bValid = false;
+        }
+        else {
+            $("#spanPostalCode").text("");
+        }
+
+        if ($('#txtEmail').val() == null || $('#txtEmail').val() == undefined ||
+            $('#txtEmail').val() == "undefined" || $('#txtEmail').val() == ""
+        ) {
+            $("#spanEmail").text("Please enter email address");
+            bValid = false;
+        }
+        else {
+            $("#spanEmail").text("");
+        }
+
+        if ($('#ddlPasswordType').val() == null || $('#ddlPasswordType').val() == undefined ||
+            $('#ddlPasswordType').val() == "undefined" || $('#ddlPasswordType').val() == "" ||
+            $('#ddlPasswordType').val() == "--Select--" || $('#ddlPasswordType').val() == "0"
+        ) {
+            $("#spanPasswordType").text("Please select password type");
+            bValid = false;
+        }
+        else {
+            $("#spanPasswordType").text("");
+        }
+
+        if (bValid) return true;
+        else return false;
+    }
+
+    function AddNewTenant(){
+        $("#headModalTitle").text("Add Tenant Details");
+        $("#btnSave").show();
+        $("#modalTenant").modal('show');
+    }
+
+    function SubmitData() {
+        if (ValidateForm()) {
+            var formData = new FormData();
+            if($("#hdnModuleId").val() > 0)
+            {
+                formData.append("ActionType", 'Update');
+                formData.append("TenantHashId", $("#hdnModuleHashId").val());
+            }
+            else{
+                formData.append("ActionType", 'Insert');
+                formData.append("TenantHashId", '00000000-0000-0000-0000-000000000000');
+            }
+            
+            formData.append("BusinessName",$("#txtBusinessName").val());
+            formData.append("SubscriptionId",$("#ddlSubscriptionPlan").val());
+            formData.append("ContactName",$("#txtContactPerson").val());
+            formData.append("TenantPhone",$("#txtContactNo").val());
+            formData.append("LogoUrl",'');
+            formData.append("TenantAddress",$("#txtAddress").val());
+            formData.append("TenantState",$("#txtState").val());
+            formData.append("TenantCountry",$("#txtCountry").val());
+            formData.append("PostCode",$("#txtPostalCode").val());
+            formData.append("TenantEmail",$("#txtEmail").val());
+            formData.append("PasswordType",$("#ddlPasswordType").val());
+            formData.append("PasswordHash",'');
+            formData.append("DesiredPassword",$("#txtPassword").val());
+            formData.append("UserId", @Security.CurrentUser.UserId);
+            formData.append("IsActive", 1);
+
+            $(".blockUI").show();
+            $.ajax({
+                url: "/Admin/AddEditTenant",
+                type: 'POST',
+                contentType: false,
+                processData: false,
+                data: formData,
+                success: function (data) {
+                    $(".blockUI").hide();
+                    if (data != null && data.isSuccess==false) {
+                        alert(data.message);
+                        searchRequest();
+                    }
+                    else if (data != null && data.isSuccess == true) {
+                        alert(data.message);
+                        searchRequest();
+                        $("#modalModule").modal('hide');
+                    }
+                    else {
+                        alert("Error!");
+                    }
+                }
+            });
+        }
+    }
+
+    function EditViewTenant(_TenantHashId,_RequestType){
+        $(".blockUI").show();
+        ClearForm();
+        if(_RequestType=="edit"){
+            $("#headModalTitle").text("Edit Tenant Details");
+            $("#txtBusinessName").attr("disabled",false);
+            $("#ddlSubscriptionPlan").attr("disabled",false);
+            $("#txtContactPerson").attr("disabled",false);
+            $("#txtContactNo").attr("disabled",false);
+            $("#uploadLogo").attr("disabled",false);
+            $("#txtAddress").attr("disabled",false);
+            $("#txtState").attr("disabled",false);
+            $("#txtCountry").attr("disabled",false);
+            $("#txtPostalCode").attr("disabled",false);
+            $("#txtEmail").attr("disabled",false);
+            $("#ddlPasswordType").attr("disabled",false);
+            $("#txtPassword").attr("disabled",false);
+            $("#txtConfirmPassword").attr("disabled",false);
+            $("#btnSave").text("Update");
+            $("#btnSave").show();
+        }
+        else{
+            $("#headModalTitle").text("View Tenant Details");
+            $("#txtBusinessName").attr("disabled",true);
+            $("#ddlSubscriptionPlan").attr("disabled",true);
+            $("#txtContactPerson").attr("disabled",true);
+            $("#txtContactNo").attr("disabled",true);
+            $("#uploadLogo").attr("disabled",true);
+            $("#txtAddress").attr("disabled",true);
+            $("#txtState").attr("disabled",true);
+            $("#txtCountry").attr("disabled",true);
+            $("#txtPostalCode").attr("disabled",true);
+            $("#txtEmail").attr("disabled",true);
+            $("#ddlPasswordType").attr("disabled",true);
+            $("#txtPassword").attr("disabled",true);
+            $("#txtConfirmPassword").attr("disabled",true);
+            $("#btnSave").hide();
+        }
+        $.ajax({
+            type: "Get",
+            url: "/Admin/GetTenantDataById?_TenantId=" + _TenantHashId,
+            datatype: "Json",
+            traditional: true,
+            success: function (data) {
+                $(".blockUI").hide();
+                if (data != null) {
+                    $('#hdnTenantId').val(data.tenantId);
+                    $('#hdnTenantHashId').val(_TenantHashId);                    
+                    $('#txtBusinessName').val(data.businessName);
+                    $('#ddlSubscriptionPlan').val(data.subscriptionId);
+                    $('#txtContactPerson').val(data.contactName);
+                    $('#txtContactNo').val(data.tenantPhone);
+                    $('#txtAddress').val(data.tenantAddress);
+                    $('#txtState').val(data.tenantState);
+                    $('#txtCountry').val(data.tenantCountry);
+                    $('#txtPostalCode').val(data.postCode);
+                    $('#txtEmail').val(data.tenantEmail);
+                    $('#ddlPasswordType').val(data.passwordType);
+                }
+                $("#modalTenant").modal('show');
+            }
+        });
+    }
+
+    function DeleteTenant(_TenantHashId){
+        if (!confirm('Do you want delete record?')) {
+            return;
+        }
+
+        var formData = new FormData();
+        formData.append("ActionType", 'Delete');
+        formData.append("TenantHashId", _TenantHashId);       
+        formData.append("BusinessName",'');
+        formData.append("SubscriptionId",0);
+        formData.append("ContactName",'');
+        formData.append("TenantPhone",'');
+        formData.append("LogoUrl",'');
+        formData.append("TenantAddress",'');
+        formData.append("TenantState",'');
+        formData.append("TenantCountry",'');
+        formData.append("PostCode",'');
+        formData.append("TenantEmail",'');
+        formData.append("PasswordType",'');
+        formData.append("PasswordHash",'');
+        formData.append("DesiredPassword",'');
+        formData.append("UserId", @Security.CurrentUser.UserId);
+        formData.append("IsActive", 0);
+
+        $(".blockUI").show();
+        $.ajax({
+            url: "/Admin/AddEditTenant",
+            type: 'Post',
+            contentType: false,
+            processData: false,
+            data: formData,
+            success: function (data) {
+                $(".blockUI").hide();
+                if (data != null && data.isSuccess==false) {
+                    alert(data.message);
+                }
+                else if (data != null && data.isSuccess == true) {
+                    alert(data.message);
+                    searchRequest();
+                }
+                else {
+                    alert("Error!");
+                }
+            }
+        });
+    }
+</script>
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <div class="row" id="search-filter">        
+        @Html.Hidden("SearchText")
+        @Html.Hidden("SortLength")
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h4 class="header-title"><i class="fa fa-th-list"></i> @ViewData["HeaderTitle"]</h4>
+                    <div class="d-flex align-items-center justify-content-end">
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="ddlSortLength" class="form-select form-select-sm text-nowrap" style="width:100px;">
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                                <option value="0">All</option>
+                            </select>
+                            <form>
+                                <input type="text" id="txtSearchText"
+                                       class="form-control form-control-sm text-nowrap"
+                                       placeholder="Search Here..." />
+                            </form>
+                            <button class="btn btn-primary btn-sm btn-wth-icon text-nowrap"
+                                    onclick="AddNewTenant();">
+                                <i class="fa fa-plus"></i>Add New
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="dvGridData" class="table-responsive">
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Model Popup for Start *@
+<div class="modal fade" id="modalTenant" tabindex="-1" aria-labelledby="modalTenantLabel"
+     aria-hidden="true" data-bs-keyboard="false" data-bs-backdrop="static">
+    <form>
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content draggable">
+                <div class="modal-header">
+                    <h5 id="headModalTitle" class="modal-title">
+                        Add Tenant Details
+                    </h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ri-close-fill"></i>
+                    </button>
+                    <input type="hidden" id="hdnTenantId" value="0" />
+                    <input type="hidden" id="hdnTenantHashId" />
+                </div>
+                <div class="modal-body">
+                    <div class="row">    
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <h5 class="modal-title">Personal Details</h5>
+                        </div>
+                        <div class="col-xxl-8 col-xl-8 col-lg-8 col-md-8 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Business Name </label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtBusinessName" class="form-control" maxlength="150" autocomplete="off" value="CareWell Ltd" />
+                            <span id="spanBusinessName" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-3 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Subscription Plan</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlSubscriptionPlan" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Enterprise" selected>Enterprise</option>
+                                <option value="Standard">Standard</option>
+                            </select>
+                            <span id="spanSubscriptionPlan" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Contact Person </label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtContactPerson" class="form-control" maxlength="150" autocomplete="off" value="John Smith" />
+                            <span id="spanContactPerson" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Contact Number </label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="number" id="txtContactNo" class="form-control" maxlength="10" autocomplete="off" value="8767890987" />
+                            <span id="spanContactNo" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Upload logo </label>
+                            <input type="file" id="uploadLogo" class="form-control" />
+                            <span id="spanUploadLogo" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <h5 class="modal-title">Location Details</h5>
+                        </div>
+                        <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-3 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Address </label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtAddress" class="form-control" maxlength="150" autocomplete="off" value="London Branch" />
+                            <span id="spanAddress" class="text-danger field-validation-valid"></span>
+                        </div>
+
+                        <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-3 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">State </label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtState" class="form-control" maxlength="150" autocomplete="off" value="London" />
+                            <span id="spanState" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-3 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Country </label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtCountry" class="form-control" maxlength="150" autocomplete="off" value="UK" />
+                            <span id="spanCountry" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-3 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Post Code </label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtPostalCode" class="form-control" maxlength="150" autocomplete="off" value="302018" />
+                            <span id="spanPostalCode" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <h5 class="modal-title">Login Details</h5>
+                        </div>
+                        <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-3 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Email </label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="email" id="txtEmail" class="form-control" maxlength="150" autocomplete="off" value="admin@carewell.com" />
+                            <span id="spanEmail" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-3 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Password Type</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlPasswordType" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Send welcome email with password reset link">Send welcome email with password reset link</option>
+                                <option value="Manually set temporary password" selected>Manually set temporary password</option>
+                            </select>
+                            <span id="spanPasswordType" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-3 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Password</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="password" id="txtPassword" class="form-control" maxlength="10" autocomplete="off" />
+                            <span id="spanPassword" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-3 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Confirm Password</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="password" id="txtConfirmPassword" class="form-control" maxlength="10" autocomplete="off" />
+                            <span id="spanConfirmPassword" class="text-danger field-validation-valid"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnSave" class="btn btn-success" onclick="SubmitData()">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

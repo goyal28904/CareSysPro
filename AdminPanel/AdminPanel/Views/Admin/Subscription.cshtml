@@ -1,0 +1,438 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "Subscription");
+    ViewData["Title"] = "Subscription";
+    ViewData["HeaderTitle"] = "Subscription List";
+}
+<script src="~/js/ajaxgrid.js"></script>
+<script type="text/javascript">
+    _accessUrl = "/Admin/GetSubscriptionList";
+    _gridDivId = 'dvGridData';
+    $(document).ready(function () {
+        // code for PageSize Start
+        if ($("#ddlSortLength option[value='" + _pageSize + "']").val() === undefined) {
+            var selectElement = document.getElementById('ddlSortLength');
+            selectElement.add(new Option(_pageSize));// add page size from Ajaxgrid if not have ddlSortLength
+        }
+        $('#ddlSortLength').val(_pageSize);// display selected page size
+        $("#SortLength").val($("#ddlSortLength").val());// add page size
+        //code for PageSize End
+
+        searchRequest();
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        $('#ddlChooseModule').select2({
+            allowClear: true,
+            width: '100%',
+            dropdownParent: $('#modalSubscription')
+        });
+
+        $('#txtSearchText').keydown(function(event) {
+            if (event.keyCode == 13) {
+                event.preventDefault();
+                $("#SearchText").val($("#txtSearchText").val());
+                searchRequest();
+            }
+        });
+
+        $('#ddlSortLength').change(function () {
+            $("#SortLength").val($("#ddlSortLength").val());
+            searchRequest();
+        });
+
+        //Fill dropdownlist
+        BindBillingCycleList(0);
+        BindModuleList(0);
+    });
+</script>
+<script>
+    function BindBillingCycleList(_billingCycleId) {
+        $(".blockUI").show();
+        return $.ajax({
+            type: "POST",
+            url: "/Dropdown/GetDropdownList?ActionType=GetBillingCycleData&RecordId=0",
+            datatype: "json",
+            traditional: true,
+            success: function (data) {
+                $(".blockUI").hide();
+                $("#ddlBillingCycle").empty();
+                for (var i = 0; i < data.length; i++) {
+                    $('#ddlBillingCycle').append('<option value=' + data[i].value + '>' + data[i].text + '</option>');
+                }
+                if(_billingCycleId>0){
+                   $('#ddlBillingCycle').val(_billingCycleId);
+                }
+                else{
+                    $('#ddlBillingCycle').val('0');
+                }
+            }
+        });
+    }
+
+    function BindModuleList(_moduleId) {
+        $(".blockUI").show();
+        return $.ajax({
+            type: "POST",
+            url: "/Dropdown/GetDropdownList?ActionType=GetModuleData&RecordId=0",
+            datatype: "json",
+            traditional: true,
+            success: function (data) {
+                $(".blockUI").hide();
+                $("#ddlChooseModule").empty();
+                $("#ddlChooseModule").select2("val", "");
+                for (var i = 0; i < data.length; i++) {
+                    $('#ddlChooseModule').append('<option value=' + data[i].value + '>' + data[i].text + '</option>');
+                }
+                if (_moduleId.length > 0) {
+                    var _moduleIds = _moduleId.split(',');
+                    if (_moduleIds.length > 1) {
+                        var uniqueVal = [];
+                        for (var i = 0; i < _moduleIds.length; i++) {
+                            if ($.inArray(_moduleIds[i], uniqueVal) === -1){
+                                uniqueVal.push(_moduleIds[i]);
+                            }                         
+                        }
+                        $('#ddlChooseModule').val(uniqueVal);
+                        $('#ddlChooseModule').trigger('change');
+                    }
+                    else {
+                        $('#ddlChooseModule').val(_moduleId);
+                        $('#ddlChooseModule').trigger('change');
+                    }
+                }
+            }
+        });
+    }
+
+    function ClearForm(){
+        $("#hdnSubscriptionId").val(0);
+        $("#txtPlanName").val('');
+        $("#txtPrice").val('');
+        $("#ddlBillingCycle").val('0');
+        $("#txtUserLimit").val('');
+        $("#ddlChooseModule").select2("val", "");
+       
+        $("#spanPlanName").text('');
+        $("#spanPrice").text('');
+        $("#spanBillingCycle").text('');
+        $("#spanUserLimit").text('');
+        $("#spanChooseModule").text('');
+    }
+
+    function ValidateForm(){
+        var bValid = true;
+        var varModules = $("#ddlChooseModule").select2("val");
+
+        if ($('#txtPlanName').val() == null || $('#txtPlanName').val() == undefined ||
+            $('#txtPlanName').val() == "undefined" || $('#txtPlanName').val() == ""
+        ) {
+            $("#spanPlanName").text("Please enter plan name");
+            bValid = false;
+        }
+        else {
+            $("#spanPlanName").text("");
+        }
+
+        if ($('#txtPrice').val() == null || $('#txtPrice').val() == undefined ||
+            $('#txtPrice').val() == "undefined" || $('#txtPrice').val() == "" ||
+            $('#txtPrice').val() == "0"
+        ) {
+            $("#spanPrice").text("Please enter price of subscription");
+            bValid = false;
+        }
+        else {
+            $("#spanPrice").text("");
+        }
+
+        if ($('#ddlBillingCycle').val() == null || $('#ddlBillingCycle').val() == undefined ||
+            $('#ddlBillingCycle').val() == "undefined" || $('#ddlBillingCycle').val() == "" ||
+            $('#ddlBillingCycle').val() == "--Select--" || $('#ddlBillingCycle').val() == "0"
+        ) {
+            $("#spanBillingCycle").text("Please select billing cycle");
+            bValid = false;
+        }
+        else {
+            $("#spanBillingCycle").text("");
+        }
+
+        if ($('#txtUserLimit').val() == null || $('#txtUserLimit').val() == undefined ||
+            $('#txtUserLimit').val() == "undefined" || $('#txtUserLimit').val() == "") {
+            $("#spanUserLimit").text("Please enter user limit");
+            bValid = false;
+        }
+        else {
+            $("#spanUserLimit").text("");
+        }
+
+        if (varModules.length == 0){
+            $("#spanChooseModule").text("Please select modules");
+            bValid = false;
+        }
+        else {
+            $("#spanChooseModule").text("");
+        }
+
+        if (bValid) return true;
+        else return false;
+    }
+
+    function AddNewSubscription(){
+        ClearForm();
+        $("#headModalTitle").text("Add Subscription Details");
+        $("#btnSave").show();
+        $("#modalSubscription").modal('show');
+    }
+
+    function SubmitData() {
+        if (ValidateForm()) {
+            var formData = new FormData();
+            if($("#hdnSubscriptionId").val() > 0)
+            {
+                formData.append("ActionType", 'Update');
+                formData.append("SubscriptionHashId", $("#hdnSubscriptionHashId").val());
+            }
+            else{
+                formData.append("ActionType", 'Insert');
+                formData.append("SubscriptionHashId", '00000000-0000-0000-0000-000000000000');
+            }
+            
+            formData.append("PlanName", $("#txtPlanName").val());
+            formData.append("PlanPrice", $("#txtPrice").val());
+            formData.append("BillingCycleId", $("#ddlBillingCycle").val());
+            formData.append("UserLimit", $("#txtUserLimit").val());
+            
+            //Find multiple assign to users
+            var moduleIds = '';
+            var varModule = $("#ddlChooseModule").select2("val");
+            for (var i = 0; i < varModule.length; i++) {
+                moduleIds += moduleIds == '' ? varModule[i] : ',' + varModule[i];
+            }
+            formData.append("PlanModules", moduleIds);
+
+            formData.append("UserId", @Security.CurrentUser.UserId);
+            formData.append("IsActive", 1);
+
+            $(".blockUI").show();
+            $.ajax({
+                url: "/Admin/AddEditSubscription",
+                type: 'POST',
+                contentType: false,
+                processData: false,
+                data: formData,
+                success: function (data) {
+                    $(".blockUI").hide();
+                    if (data != null && data.isSuccess==false) {
+                        alert(data.message);
+                        searchRequest();
+                    }
+                    else if (data != null && data.isSuccess == true) {
+                        alert(data.message);
+                        searchRequest();
+                        $("#modalSubscription").modal('hide');
+                    }
+                    else {
+                        alert("Error!");
+                    }
+                }
+            });
+        }
+    }
+
+    function EditViewSubscription(_SubscriptionHashId,_RequestType){
+        $(".blockUI").show();
+        ClearForm();
+        if(_RequestType=="edit"){
+            $("#headModalTitle").text("Edit Subscription Details");
+            $('#txtPlanName').attr('disabled',false);
+            $('#txtPrice').attr('disabled',false);
+            $('#ddlBillingCycle').attr('disabled',false);
+            $('#txtUserLimit').attr('disabled',false);
+            $('#ddlChooseModule').attr('disabled',false);
+            $("#btnSave").text("Update");
+            $("#btnSave").show();
+        }
+        else{
+            $("#headModalTitle").text("View Subscription Details");
+            $('#txtPlanName').attr('disabled',true);
+            $('#txtPrice').attr('disabled',true);
+            $('#ddlBillingCycle').attr('disabled',true);
+            $('#txtUserLimit').attr('disabled',true);
+            $('#ddlChooseModule').attr('disabled',true);
+            $("#btnSave").hide();
+        }
+        $.ajax({
+            type: "Get",
+            url: "/Admin/GetSubscriptionDataById?_SubscriptionId=" + _SubscriptionHashId,
+            datatype: "Json",
+            traditional: true,
+            success: function (data) {
+                $(".blockUI").hide();
+                if (data != null) {
+                    $('#hdnSubscriptionId').val(data.subscriptionId);
+                    $('#hdnSubscriptionHashId').val(_SubscriptionHashId);
+                    $('#txtPlanName').val(data.planName);
+                    $('#txtPrice').val(data.planPrice);
+
+                    BindBillingCycleList(data.billingCycleId);
+                    BindModuleList(data.planModules);
+
+                    $('#txtUserLimit').val(data.userLimit);
+                }
+                $("#modalSubscription").modal('show');
+            }
+        });
+    }
+
+    function DeleteSubscription(_SubscriptionHashId){
+        if (!confirm('Do you want delete record?')) {
+            return;
+        }
+        var formData = new FormData();
+        formData.append("ActionType", 'Delete');
+        formData.append("SubscriptionHashId", _SubscriptionHashId);
+        formData.append("PlanName", '');
+        formData.append("PlanPrice", 0);
+        formData.append("BillingCycleId", 0);
+        formData.append("UserLimit", 0);
+        formData.append("PlanModules", '');
+        formData.append("UserId", @Security.CurrentUser.UserId);
+        formData.append("IsActive", 0);
+
+        $(".blockUI").show();
+        $.ajax({
+            url: "/Admin/AddEditSubscription",
+            type: 'Post',
+            contentType: false,
+            processData: false,
+            data: formData,
+            success: function (data) {
+                $(".blockUI").hide();
+                if (data != null && data.isSuccess==false) {
+                    alert(data.message);
+                }
+                else if (data != null && data.isSuccess == true) {
+                    alert(data.message);
+                    searchRequest();
+                }
+                else {
+                    alert("Error!");
+                }
+            }
+        });
+    }
+</script>
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <div class="row" id="search-filter">       
+        @Html.Hidden("SearchText")
+        @Html.Hidden("SortLength")
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h4 class="header-title"><i class="fa fa-th-list"></i> @ViewData["HeaderTitle"]</h4>
+                    <div class="d-flex align-items-center justify-content-end">
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="ddlSortLength" class="form-select form-select-sm text-nowrap" style="width:100px;">
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                                <option value="0">All</option>
+                            </select>
+                            <form>
+                                <input type="text" id="txtSearchText"
+                                       class="form-control form-control-sm text-nowrap"
+                                       placeholder="Search Here..." />
+                            </form>
+                            <button class="btn btn-primary btn-sm btn-wth-icon text-nowrap"
+                                    onclick="AddNewSubscription();">
+                                <i class="fa fa-plus"></i>Add New
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="dvGridData" class="table-responsive">
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Model Popup for Start *@
+<div class="modal fade" id="modalSubscription" tabindex="-1" aria-labelledby="modalSubscriptionLabel"
+     aria-hidden="true" data-bs-keyboard="false" data-bs-backdrop="static">
+    <form>
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content draggable">
+                <div class="modal-header">
+                    <h5 id="headModalTitle" class="modal-title">
+                        Add Subscription Details
+                    </h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ri-close-fill"></i>
+                    </button>
+                    <input type="hidden" id="hdnSubscriptionId" value="0" />
+                    <input type="hidden" id="hdnSubscriptionHashId"/>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Plan Name</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtPlanName" class="form-control" maxlength="150" autocomplete="off" value="Basic" />
+                            <span id="spanPlanName" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Price</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="number" id="txtPrice" class="form-control" autocomplete="off" value="99" />
+                            <span id="spanPrice" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Billing Cycle</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlBillingCycle" class="form-select">
+                            </select>
+                            <span id="spanBillingCycle" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">User Limits</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtUserLimit" class="form-control" maxlength="15" autocomplete="off" value="20" />
+                            <span id="spanUserLimit" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Choose Module</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlChooseModule" class="form-select select2" multiple>
+                            </select>
+                            <span id="spanChooseModule" class="text-danger field-validation-valid"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnSave" class="btn btn-success" onclick="SubmitData()">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

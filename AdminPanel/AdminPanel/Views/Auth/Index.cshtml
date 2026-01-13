@@ -1,0 +1,466 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en" data-topbar-color="brand">
+<head>
+    <meta charset="utf-8" />
+    <title>Platform Super Admin - Log In | CareSysPro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta content="A fully featured admin theme which can be used to build CRM, CMS, etc." name="description" />
+    <meta content="Coderthemes" name="author" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <!-- App favicon -->
+    <link rel="shortcut icon" href="~/assets/images/favicon.ico">
+    <!-- App css -->
+    <link href="~/assets/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/assets/css/app.min.css" rel="stylesheet" type="text/css" id="app-stylesheet" />
+    <!-- icons -->
+    <link href="~/assets/css/icons.min.css" rel="stylesheet" type="text/css" />
+    <!-- Theme Config Js -->
+    <script src="~/assets/js/config.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+
+    <script type="text/javascript">
+        window.history.forward();
+        function NoBack() {
+            window.history.forward();
+        }
+
+        function OnSuccess() {
+            window.location = "../Dashboard?reqType=Admin";
+        }
+
+        function OnFailure() {
+            $("#spanLoginError").text("Invalid User Name & Password!!");
+        }
+
+        function ValidateForm(){
+            var bValid=true;
+
+            if ($('#txtUserName').val() == null || $('#txtUserName').val() == undefined ||
+                $('#txtUserName').val() == "undefined" || $('#txtUserName').val() == ""
+            ) {
+                $("#spanEmailaddress").text("Please enter email address");
+                bValid = false;
+            }
+            else {
+                $("#spanEmailaddress").text("");
+            }
+            
+            if ($('#txtPassword').val() == null || $('#txtPassword').val() == undefined ||
+                $('#txtPassword').val() == "undefined" || $('#txtPassword').val() == ""
+            ) {
+                $("#spanPassword").text("Please enter password");
+               bValid = false;
+            }
+            else {
+                $("#spanPassword").text("");
+            }
+
+            if (bValid) return true;
+            else return false;
+        }
+
+        $(document).ready(function () {
+            $('#btnLogin').click(function (e) {
+                if (ValidateForm()){
+                    e.preventDefault();
+                    var data = new FormData();
+                    data.append("UserName", $('#txtUserName').val());
+                    data.append("Password", $('#txtPassword').val());
+                    data.append("RememberMe", $('#checkbox-signin').is(':checked'));
+
+                    $.ajax({
+                        url: "/Auth/Login",
+                        type: 'POST',
+                        contentType: false,
+                        processData: false,
+                        data: data,
+                        success: function (data, status) {
+                            if (data != null && data != "" && data != "Enter User Name & Password !!" && data != "Fail" && data != "Error") {
+                                OnSuccess();
+                            }
+                            else if (data != null && data != "" && data != "Error") {
+                                OnFailure();
+                            }
+                            else if (data != null && data != "" && data == "Error") {
+                                OnFailure();
+                            }
+                            else {
+                                location.reload();
+                            }
+                        },
+                        error: function () {
+                            alert("An error has occured!!!");
+                        }
+                    });
+                }
+            });
+        });
+
+        function checkLoginAuthenticate(e) {
+            if (e.keyCode == 13) {
+                if (ValidateForm()){
+                    e.preventDefault();
+                    var data = new FormData();
+                    data.append("UserName", $('#txtUserName').val());
+                    data.append("Password", $('#txtPassword').val());
+                    data.append("RememberMe", $('#checkbox-signin').is(':checked'));
+
+                    $.ajax({
+                        url: "/Auth/Login",
+                        type: 'POST',
+                        contentType: false,
+                        processData: false,
+                        data: data,
+                        success: function (data, status) {
+                            if (data != null && data != "" && data != "Enter User Name & Password !!" && data != "Fail" && data != "Error") {
+                                OnSuccess(data);
+                            }
+                            else if (data != null && data != "" && data != "Error") {
+                                OnFailure();
+                            }
+                            else if (data != null && data != "" && data == "Error") {
+                                OnFailure();
+                            }
+                            else {
+                                location.reload();
+                            }
+                        },
+                        error: function () {
+                            alert("An error has occured!!!");
+                        }
+                    });
+                }
+            }
+        }
+
+        function mismatchPassword() {
+            var vNewPassword = $('#txtForgotNewPassword').val();
+            var vConfirmPassword = $('#txtForgotConfirmPassword').val();
+            if (vNewPassword != "" && vConfirmPassword != "" && vNewPassword != vConfirmPassword) {
+                $("#spanConfirmPassword").text("Mismatch your password");
+                return false;
+            }
+            else return true;
+        }
+
+        function modalEmailVerify() {
+            clearForgotPasswordForm();
+            $("#modalEmailVerify").modal('show');
+        }
+
+        function clearForgotPasswordForm() {
+            $('#txtAccountMail').val("");
+            $('#spanAccountMail').text("");
+            $('#txtForgotNewPassword').val("");
+            $('#txtForgotConfirmPassword').val("");
+            $("#spanNewPassword").text("");
+            $("#spanConfirmPassword").text("");
+        }
+
+        function AccountVerify() {
+            if ($('#txtAccountMail').val() == null || $('#txtAccountMail').val() == undefined ||
+                $('#txtAccountMail').val() == "undefined" || $('#txtAccountMail').val() == ""
+            ) {
+                $("#spanAccountMail").text("Please enter your email");
+            }
+            else {
+                $("#spanAccountMail").text("");
+                $.ajax({
+                    type: "Get",
+                    url: "/Auth/CheckValidAccount?requestData=" + $('#txtAccountMail').val(),
+                    datatype: "Json",
+                    traditional: true,
+                    success: function (data) {
+                        if (data != null && data.length>0) {
+                            $("#spanAccountMail").text("");
+                            $("#hdnForgotUserId").val(data[0].userId);
+                            //Reset form controls
+                            clearForgotPasswordForm();
+                            $("#modalEmailVerify").modal('hide');
+                            $("#modalForgotResetPassword").modal('show');
+                        }
+                        else {
+                            $("#spanAccountMail").text("Your account is not validate");
+                        }
+                    }
+                });
+            }
+        }
+
+        function validateForm() {
+            var bValid = true;
+
+            var vNewPassword = $('#txtForgotNewPassword').val();
+            var vConfirmPassword = $('#txtForgotConfirmPassword').val();
+
+            if (vNewPassword == null || vNewPassword == undefined ||
+                vNewPassword == "undefined" || vNewPassword == "") {
+                $("#spanNewPassword").text("Please enter new password");
+                bValid = false;
+            }
+            else $("#spanNewPassword").text("");
+
+            if (vConfirmPassword == null || vConfirmPassword == undefined ||
+                vConfirmPassword == "undefined" || vConfirmPassword == "") {
+                $("#spanConfirmPassword").text("Please enter confirm password");
+                bValid = false;
+            }
+            else if (vNewPassword != null && vNewPassword != undefined &&
+                vNewPassword != "undefined" && vNewPassword != "" &&
+                vConfirmPassword != null && vConfirmPassword != undefined &&
+                vConfirmPassword != "undefined" && vConfirmPassword != "" &&
+                vNewPassword != vConfirmPassword) {
+                $("#spanConfirmPassword").text("Mismatch your password");
+                bValid = false;
+            }
+            else $("#spanConfirmPassword").text("");
+
+            if (bValid) return true;
+            else return false;
+        }
+
+        function ResetForgotPassword() {
+            if (validateForm()) {
+                $(".blockUI").show();
+                $.ajax({
+                    method: 'Post',
+                    url: '@Url.Action("ResetPassword", "Auth")',
+                    data: {
+                        _UserId: $("#hdnForgotUserId").val(),
+                        _Password: $("#txtForgotNewPassword").val()
+                    }
+                }).done(function (data) {
+                    $(".blockUI").hide();
+                    if (data.status==true) {
+                        alert(data.successMSG);
+                        //Reset form controls
+                        clearForgotPasswordForm();
+                        $("#modalForgotResetPassword").modal('hide');
+                        $("#modalEmailVerify").modal('hide');
+                    }
+                    else {
+                        alert("Error!");
+                    }
+                }).fail(function (xhdr) {
+                    $("#result").text(JSON.stringify(xhdr));
+                });
+            }
+        }
+    </script>
+    <script>
+        $(document).ready(function () {
+            //Toggle  Password Start
+            $("#togglePassword").click(function () {
+                const passwordInput = $("#txtPassword");
+                const type = passwordInput.attr("type");
+
+                if (type === "password") {
+                    passwordInput.attr("type", "text");
+                    $("#togglePassword").removeClass("fa fa-eye-slash").addClass("fa fa-eye");
+                } else {
+                    passwordInput.attr("type", "password");
+                    $("#togglePassword").removeClass("fa fa-eye").addClass("fa fa-eye-slash");
+                }
+            });
+
+            $("#toggleForgotNewPassword").click(function () {
+                const passwordInput = $("#txtForgotNewPassword");
+                const type = passwordInput.attr("type");
+
+                if (type === "password") {
+                    passwordInput.attr("type", "text");
+                    $("#toggleForgotNewPassword").removeClass("fa fa-eye-slash").addClass("fa fa-eye");
+                } else {
+                    passwordInput.attr("type", "password");
+                    $("#toggleForgotNewPassword").removeClass("fa fa-eye").addClass("fa fa-eye-slash");
+                }
+            });
+
+            $("#toggleForgotConfirmPassword").click(function () {
+                const passwordInput = $("#txtForgotConfirmPassword");
+                const type = passwordInput.attr("type");
+
+                if (type === "password") {
+                    passwordInput.attr("type", "text");
+                    $("#toggleForgotConfirmPassword").removeClass("fa fa-eye-slash").addClass("fa fa-eye");
+                } else {
+                    passwordInput.attr("type", "password");
+                    $("#toggleForgotConfirmPassword").removeClass("fa fa-eye").addClass("fa fa-eye-slash");
+                }
+            });
+            //Toggle  Password End
+        });
+    </script>
+</head>
+<body class=auth-fluid-pages pb-0">
+    <div class="auth-fluid" style="background: url(../assets/images/bg-Platform-Super-Admin.jpg) center;">
+        <!-- Auth fluid right content -->
+        <div class="auth-fluid-right">
+            <div class="auth-user-testimonial">
+                <p class="lead fw-normal">
+                    <i class="mdi mdi-format-quote-open"></i> Overall system control, compliance oversight, and high-level configuration. <i class="mdi mdi-format-quote-close"></i>
+                </p>
+            </div> <!-- end auth-user-testimonial-->
+        </div>
+        <!-- end Auth fluid right content -->
+        <!--Auth fluid left content -->
+        <div class="auth-fluid-form-box">
+            <div class="align-items-center d-flex h-100">
+                <div class="card-body">
+                    <!-- Logo -->
+                    <div class="auth-brand text-center text-lg-start">
+                        <div class="auth-logo">
+                            <a href="index-2.html" class="logo logo-dark text-center">
+                                <span class="logo-lg">
+                                    <img src="~/assets/images/logo.png" alt="" height="90" />
+                                </span>
+                            </a>
+                            <a href="index-2.html" class="logo logo-light text-center">
+                                <span class="logo-lg">
+                                    <img src="~/assets/images/logo.png" alt="" height="90" />
+                                </span>
+                            </a>
+                        </div>
+                    </div>
+                    <!-- title-->
+                    <h4 class="mt-0">Platform Super Admin - Sign In</h4>
+                    <p class="text-muted mb-4">Enter your email address and password to access admin panel.</p>
+                    <!-- form -->
+                    <form action="#">
+                        <div class="mb-2">
+                            <label for="emailaddress" class="form-label">Email address</label>
+                            <input class="form-control" type="email" id="txtUserName" placeholder="Enter your email">
+                            <span id="spanEmailaddress" style="color:red;" />
+                        </div>
+                        <div class="mb-2">
+                            <a href="#" class="text-muted float-end" onclick="modalEmailVerify()"><small>Forgot your password?</small></a>
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group input-group-merge">
+                                <input type="password" id="txtPassword" class="form-control" placeholder="Enter your password" autocomplete="off" />
+                                <div class="input-group-text" data-password="false">
+                                    <span id="togglePassword" class="fa fa-eye-slash"></span>
+                                </div>
+                            </div>
+                            <span id="spanPassword" style="color:red;" />
+                        </div>
+                        <div class="mb-3">
+                            <span id="spanLoginError" style="color:red;" />
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="checkbox-signin">
+                                <label class="form-check-label" for="checkbox-signin">
+                                    Remember me
+                                </label>
+                            </div>
+                        </div>
+                        <div class="d-grid mb-0 text-center">
+                            <button id="btnLogin" class="btn btn-primary"> Log In </button>
+                        </div>
+                    </form>
+                    <!-- end form-->
+                </div> <!-- end .card-body -->                
+            </div> <!-- end .align-items-center.d-flex.h-100-->
+        </div>
+        <!-- end auth-fluid-form-box-->
+    </div>
+    <!-- end auth-fluid-->
+
+    <div class="modal fade" id="modalEmailVerify" tabindex="-1" aria-labelledby="modalEmailVerifyLabel" aria-hidden="true">
+        <form>
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Your Account Verification</h5>
+                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                            <i class="ri-close-fill"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-lg-12 form-group">
+                                <label>Enter Your Email / Mobile No.</label>
+                                <span class="font-18" style="color:red;">*</span>
+                                <div class="w-100 new-password-section">
+                                    <input id="txtAccountMail" class="form-control bg-indigo-light-5" />
+                                    <span id="spanAccountMail" style="color:red" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <input type="button" id="btnEmailVerify" value="Submit" class="btn btn-success"
+                               onclick="AccountVerify()" />
+                        <button type="button" class="btn btn-secondary px-20" data-bs-dismiss="modal" aria-label="Close">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="modal fade" id="modalForgotResetPassword" tabindex="-1" aria-labelledby="modalForgotResetPasswordLabel" aria-hidden="true">
+        <form>
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Reset Password</h5>
+                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                            <i class="ri-close-fill"></i>
+                        </button>
+                        <input type="hidden" id="hdnForgotUserId" value="0" />
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-lg-12 form-group">
+                                <label>New Password </label>
+                                <span class="font-18" style="color:red;">*</span>
+                                <div class="w-100 new-password-section">
+                                    <div class="input-group input-group-merge">
+                                        <input type="password" id="txtForgotNewPassword" class="form-control" maxlength="15" autocomplete="off" onchange="mismatchPassword()" />
+                                        <div class="input-group-text" data-password="false">
+                                            <span id="toggleForgotNewPassword" class="fa fa-eye-slash"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span id="spanNewPassword" style="color:red;" />
+                            </div>
+                            <div class="col-lg-12 form-group">
+                                <label>Confirm Password </label>
+                                <span class="font-18" style="color:red;">*</span>
+                                <div class="w-100 confirm-password-section">
+                                    <div class="input-group input-group-merge">
+                                        <input type="password" id="txtForgotConfirmPassword" class="form-control" maxlength="15" autocomplete="off" onchange="mismatchPassword()" />
+                                        <div class="input-group-text" data-password="false">
+                                            <span id="toggleForgotConfirmPassword" class="fa fa-eye-slash"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span id="spanConfirmPassword" style="color:red;" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <input type="button" id="btnResetPassword" value="Submit" class="btn btn-success"
+                               onclick="ResetForgotPassword()" />
+                        <button type="button" class="btn btn-secondary px-20" data-bs-dismiss="modal" aria-label="Close">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Vendor js -->
+    <script src="~/assets/js/vendor.min.js"></script>
+    <!-- App js -->
+    <script src="~/assets/js/app.min.js"></script>
+</body>
+</html>

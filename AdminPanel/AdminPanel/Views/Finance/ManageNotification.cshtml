@@ -1,0 +1,59 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "Notification Preferences");
+    ViewData["Title"] = "Notification Preferences";
+    ViewData["HeaderTitle"] = "Notification Preferences";
+}
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h4 class="header-title">Notification Preferences</h4>                    
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-3 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Email Notifications</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlEmailNotify" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Yes" selected>Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                            <span id="spanEmailNotify" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-3 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Dashboard Alerts</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlDashboardAlert" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Yes" selected>Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                            <span id="spanDashboardAlert" class="text-danger field-validation-valid"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="padding:15px;">
+                    <button type="button" class="btn btn-success" onclick="SaveData()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

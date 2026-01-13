@@ -1,0 +1,124 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "Manage Profile");
+    ViewData["Title"] = "Manage Profile";
+    ViewData["HeaderTitle"] = "Manage Profile";
+}
+<script>
+    function EditProfile(){
+        $("#txtCQCRegNo,#txtPhone,#txtLocation").attr("disabled",false);
+        $("#divProfile").show();
+    }
+    function EditPassword(){
+        $("#ddlPasswordType,#txtPassword,#txtConfirmPassword").attr("disabled",false);
+        $("#divPassword").show();
+    }
+</script>
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <div class="row">        
+        <div class="col-12">
+            <div class="card"> 
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h4 class="header-title">Profile Details</h4>
+                    <div class="d-flex align-items-center justify-content-end">
+                        <div class="d-flex align-items-center gap-2">                            
+                            <button type="button" class="btn btn-secondary" onclick="EditProfile()">Edit</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">                       
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" id="txtFullName" class="form-control" value="Rahul Sharma" disabled />
+                        </div>                        
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">CQC Reg. Number</label>
+                            <input type="text" id="txtCQCRegNo" class="form-control" value="CQC-ENG-458921" disabled />
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Email</label>
+                            <input type="text" id="txtEmail" class="form-control" value="rahul@caresys.co.uk" disabled />
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Phone</label>
+                            <input type="text" id="txtPhone" class="form-control" value="9876543210" disabled />
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Role</label>
+                            <input type="text" id="txtRole" class="form-control" value="Senior Carer" disabled />
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Branch / Location</label>
+                            <input type="text" id="txtLocation" class="form-control" value="London Branch" disabled />
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Digital Signature</label>
+                            <input type="file" id="uploadSignature" class="form-control" />
+                        </div>
+                    </div>                                       
+                </div>
+                <div id="divProfile" class="modal-footer" style="padding:15px;display:none;">
+                    <button type="button" class="btn btn-success" onclick="SaveProfile()">Save</button>                    
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h4 class="header-title">Reset Password</h4>
+                    <div class="d-flex align-items-center justify-content-end">
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn btn-secondary" onclick="EditPassword()">Edit</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">                                        
+                    <div class="row">                       
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Password Type</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlPasswordType" class="form-select" disabled>
+                                <option value="--Select--">--Select--</option>
+                                <option value="Send welcome email with password reset link">Send welcome email with password reset link</option>
+                                <option value="Manually set temporary password" selected>Manually set temporary password</option>
+                            </select>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Password</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="password" id="txtPassword" class="form-control" maxlength="10" autocomplete="off" disabled />
+                            <span id="spanPassword" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Confirm Password</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="password" id="txtConfirmPassword" class="form-control" maxlength="10" autocomplete="off" disabled />
+                            <span id="spanConfirmPassword" class="text-danger field-validation-valid"></span>
+                        </div>
+                    </div>
+                </div>
+                <div id="divPassword" class="modal-footer" style="padding:15px;display:none;">
+                    <button type="button" class="btn btn-success" onclick="SaveProfile()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

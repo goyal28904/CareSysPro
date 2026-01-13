@@ -1,0 +1,367 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@using StaticHttpContextAccessor.Helpers
+@{
+    var breadcrumOnPage = new Breadcrumb_OnPage();
+    var breadcrumHtml = breadcrumOnPage.Page_Breadcrumb("", "Rota (Roster) / Scheduling");
+    ViewData["Title"] = "Rota (Roster) / Scheduling";
+    ViewData["HeaderTitle"] = "Rota (Roster) / Scheduling List";
+}
+<script>
+    function AddNewShift(){
+        $("#headModalTitle").text("Add Shift Details");
+        $("#btnSave").show();
+        $("#modalShift").modal('show');
+    }
+    function EditShift(){
+        $("#headModalTitle").text("Edit Shift Details");
+        $("#btnSave").show();
+        $("#modalShift").modal('show');
+    }
+    function ViewShift(){
+        $("#headModalTitle").text("View Shift Details");
+        $("#btnSave").hide();
+        $("#modalShift").modal('show');
+    }
+    function CopyPreviousWeek(){      
+        $("#modalCopyPreviousWeek").modal('show');
+    }
+    function PublishRota(){       
+        $("#modalPublishRota").modal('show');
+    }
+    function AssignSchedule(){
+        if (!confirm('Do you want assign this timeslot?')) {
+            return;
+        }
+    }
+</script>
+<div class="container-fluid">
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box">
+                <h4 class="page-title">@ViewData["Title"]</h4>
+                <div class="page-title-right">
+                    @Html.Raw(breadcrumHtml)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end page title -->
+    <div class="row" id="search-filter">
+        @Html.Hidden("SearchText")
+        @Html.Hidden("SortLength")
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h4 class="header-title"><i class="fa fa-th-list"></i> @ViewData["HeaderTitle"]</h4>
+                    <div class="d-flex align-items-center justify-content-end">
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="ddlSortLength" class="form-select form-select-sm text-nowrap" style="width:100px;">
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                                <option value="0">All</option>
+                            </select>
+                            <form>
+                                <input type="text" id="txtSearchText"
+                                       class="form-control form-control-sm text-nowrap"
+                                       placeholder="Search Here..." />
+                            </form>
+                            <button class="btn btn-primary btn-sm btn-wth-icon text-nowrap"
+                                    onclick="AddNewShift();">
+                                <i class="fa fa-plus"></i>Create Shift
+                            </button>
+                            <button class="btn btn-primary btn-sm btn-wth-icon text-nowrap"
+                                    onclick="CopyPreviousWeek();">
+                                <i class="ri-file-copy-fill"></i>Copy Previous Week
+                            </button>
+                            <button class="btn btn-primary btn-sm btn-wth-icon text-nowrap"
+                                    onclick="PublishRota();">
+                                <i class="mdi mdi-publish"></i>Publish Rota
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="dtblRiskSchedulingSort" class="table table-striped table-bordered mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width:5%; text-align:center;">Sr.No.</th>
+                                    <th>Date</th>
+                                    <th>Time Slot</th>
+                                    <th>Service User</th>
+                                    <th>Assigned Staff</th>
+                                    <th>Tasks</th>
+                                    <th>Status</th>
+                                    <th style="width:10%; text-align:center;" class="noExport no-sort">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>01-04-2025</td>
+                                    <td>Morning</td>
+                                    <td>John Smith</td>
+                                    <td>Anita (Carer)</td>
+                                    <td>5</td>
+                                    <td>Draft</td>                                    
+                                    <td style="text-align:center;">
+                                        <div class="d-flex align-items-center ActionBtn gap-1">
+                                            <a class="action-btn edit" title="Edit Details" onclick="EditShift()"><i class="ri-pencil-fill"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>01-04-2025</td>
+                                    <td>Evening</td>
+                                    <td>Mary Jones</td>
+                                    <td>—</td>
+                                    <td>3</td>
+                                    <td>Draft</td>
+                                    <td style="text-align:center;">
+                                        <div class="d-flex align-items-center ActionBtn gap-1">
+                                            <a href="/OperateCareProvider/UnassignShift?reqType=Tenant" class="action-btn delete" title="Assign Details"><i class="fa fa-plus-circle"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>02-04-2025</td>
+                                    <td>Night</td>
+                                    <td>John Smith</td>
+                                    <td>Rahul (Nurse)</td>
+                                    <td>2</td>
+                                    <td>Published</td>
+                                    <td style="text-align:center;">
+                                        <div class="d-flex align-items-center ActionBtn gap-1">
+                                            <a class="action-btn view" title="View Details" onclick="ViewShift()"><i class="ri-eye-fill"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Model Popup for Start *@
+<div class="modal fade" id="modalShift" tabindex="-1" aria-labelledby="modalShiftLabel"
+     aria-hidden="true" data-bs-keyboard="false" data-bs-backdrop="static">
+    <form>
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content draggable">
+                <div class="modal-header">
+                    <h5 id="headModalTitle" class="modal-title">
+                        Add Staff Details
+                    </h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ri-close-fill"></i>
+                    </button>
+                    <input type="hidden" id="hdnCreateStaffId" />
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Service User</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlServiceUser" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="John Smith" selected>John Smith</option>
+                                <option value="Michael Green">Michael Green</option>
+                                <option value="Anna White">Anna White</option>
+                            </select>
+                            <span id="spanServiceUser" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Shift Date</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="date" id="dtShiftDate" value="2025-04-01" min="2000-01-01" max="2999-12-31" class="form-control bg-indigo-light-5" />
+                            <span id="ShiftDate" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Start Time</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="time" id="txtStartTime" class="form-control" value="08:00" />
+                            <span id="spanStartTime" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">End Time</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="time" id="txtEndTime" class="form-control" value="14:00" />
+                            <span id="spanEndTime" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Shift Type</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlShiftType" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Morning" selected>Morning</option>
+                                <option value="Evening">Evening</option>
+                            </select>
+                            <span id="spanShiftType" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Location</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlLocation" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="London Branch" selected>London Branch</option>
+                            </select>
+                            <span id="spanLocation" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Notes</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="text" id="txtNotes" class="form-control" value="Morning personal care" />
+                            <span id="spanNotes" class="text-danger field-validation-valid"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" onclick="SubmitData()">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<div class="modal fade" id="modalCopyPreviousWeek" tabindex="-1" aria-labelledby="modalCopyPreviousWeekLabel"
+     aria-hidden="true" data-bs-keyboard="false" data-bs-backdrop="static">
+    <form>
+        <div class="modal-dialog">
+            <div class="modal-content draggable">
+                <div class="modal-header">
+                    <h5 id="headModalTitle" class="modal-title">
+                        Copy Previous Week
+                    </h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ri-close-fill"></i>
+                    </button>
+                    <input type="hidden" id="hdnCreateStaffId" />
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Copy From</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <select id="ddlCopyFrom" class="form-select">
+                                <option value="--Select--">--Select--</option>
+                                <option value="Previous Week" selected>Previous Week</option>
+                            </select>
+                            <span id="spanCopyFrom" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <div class="form-check">
+                                <input id="chkIncludeStaff" class="form-check-input" type="checkbox" value="">
+                                <label class="form-check-label">
+                                    Include Staff Assignments
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input id="chkIncludeTask" class="form-check-input" type="checkbox" value="">
+                                <label class="form-check-label">
+                                    Include Tasks
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input id="chkIncludeRecurrence" class="form-check-input" type="checkbox" value="" checked>
+                                <label class="form-check-label">
+                                    Include Recurrence Rules
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" onclick="SubmitData()">Copy</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<div class="modal fade" id="modalPublishRota" tabindex="-1" aria-labelledby="modalPublishRotaLabel"
+     aria-hidden="true" data-bs-keyboard="false" data-bs-backdrop="static">
+    <form>
+        <div class="modal-dialog">
+            <div class="modal-content draggable">
+                <div class="modal-header">
+                    <h5 id="headModalTitle" class="modal-title">
+                        Publish Rota
+                    </h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ri-close-fill"></i>
+                    </button>
+                    <input type="hidden" id="hdnCreateStaffId" />
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Affected Date From</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="date" id="dtAffectedDateFrom" value="2025-04-01" min="2000-01-01" max="2999-12-31" class="form-control bg-indigo-light-5" />
+                            <span id="spanAffectedDateFrom" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Affected Date To</label>
+                            <span style="color:red; font-size:18px;">*</span>
+                            <input type="date" id="dtAffectedDateTo" value="2025-04-07" min="2000-01-01" max="2999-12-31" class="form-control bg-indigo-light-5" />
+                            <span id="spanAffectedDateTo" class="text-danger field-validation-valid"></span>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Notify Staff</label>
+                            <div class="form-check">
+                                <input id="chkNotifyStaff" class="form-check-input" type="checkbox" value="" checked>
+                                <label class="form-check-label">
+                                    Yes
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3 form-group">
+                            <label class="form-label">Notification Mode</label>
+                            <div class="form-check">
+                                <input id="chkApp" class="form-check-input" type="checkbox" value="">
+                                <label class="form-check-label">
+                                    App
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input id="chkEmail" class="form-check-input" type="checkbox" value="">
+                                <label class="form-check-label">
+                                    Email
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" onclick="SubmitData()">Publish</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script async>
+    $(document).ready(function () {
+        $('#dtblRiskSchedulingSort').DataTable({
+            "bProcessing": true,
+            "bDestroy": true,
+            "order": [[0, "asc"]], // Default sorting on the first column
+            "paging": false,
+            "searching": false,
+            "info": false,
+            "sDom": "lfrti",
+            columnDefs: [
+                { orderable: false, targets: 'no-sort' }
+            ]
+        });
+    });
+</script>
